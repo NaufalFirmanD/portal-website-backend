@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -21,6 +23,13 @@ class Berita extends Model
      */
    
     protected $guarded = [];
+
+    public function pengguna(): BelongsTo
+    {
+        return $this->belongsTo(Pengguna::class,'id_pengguna' ,'id_pengguna');
+    }   
+
+
 
     public function imageNews()
     {
@@ -62,5 +71,7 @@ class Berita extends Model
             return asset(config('jp.path_url_no_img'));
         }
     }
+
+
 
 }

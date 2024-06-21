@@ -2,34 +2,20 @@
 
 namespace App\Http\Livewire;
 
-
 use App\Models\Berita;
+use App\Models\Pengguna;
 use App\Models\TbBerita;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Cache;
-use Rappasoft\LaravelLivewireTables\DataTableComponent;
-use Rappasoft\LaravelLivewireTables\Views\Columns\BooleanColumn;
-use Rappasoft\LaravelLivewireTables\Views\Column;
-
-use Rappasoft\LaravelLivewireTables\Views\Columns\ImageColumn;
-use Rappasoft\LaravelLivewireTables\Views\Columns\LinkColumn;
-use Rappasoft\LaravelLivewireTables\Views\Columns\ButtonGroupColumn;
 use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
-use Rappasoft\LaravelLivewireTables\Views\Filters\MultiSelectDropdownFilter;
-use Rappasoft\LaravelLivewireTables\Views\Filters\MultiSelectFilter;
-use Rappasoft\LaravelLivewireTables\Views\Filters\NumberFilter;
-use Rappasoft\LaravelLivewireTables\Views\Filters\DateFilter;
-use Rappasoft\LaravelLivewireTables\Views\Filters\DateTimeFilter;
+use Rappasoft\LaravelLivewireTables\DataTableComponent;
+use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filters\TextFilter;
 use Illuminate\Support\Str;
 
-
 class BeritaTable extends DataTableComponent
 {
-    // protected $model = Berita::class;
 
-    // public bool $dumpFilters = true;
     public $judul, $idberita, $konten, $seo;
 
     private function resetInputFields(){
@@ -54,15 +40,13 @@ class BeritaTable extends DataTableComponent
 
         $this->emit('updateModal');
     }
+
     public function cancel()
     {
-
         $this->resetInputFields();
     }
 
-
     public bool $columnSelect = true;
-
     public string $tableName = 'tb_berita';
     public array $beritas = [];
     
@@ -71,16 +55,12 @@ class BeritaTable extends DataTableComponent
         'date_perubahan_berita' => null,
     ];
 
-
-
     public function configure(): void
     {
         $this->setPrimaryKey('id_berita')
         ->setSecondaryHeaderEnabled()
         ->setSecondaryHeaderStatus(true)
         ->setRememberColumnSelectionDisabled()
-        // ->setRefreshVisible()
-        // ->setRefreshTime(2000)
         ->setHideReorderColumnUnlessReorderingEnabled()
         ->setFilterLayoutSlideDown()
         ->setRememberColumnSelectionDisabled()
@@ -115,41 +95,26 @@ class BeritaTable extends DataTableComponent
                     'width' => '10%',
                   ];
             }
-
             return ['default' => true];
         })
-        ->setThAttributes(function(Column $column) {
-            if ($column->isField('status_berita')) {
-                return [
-                  'width' => '10%',
-                ];
-              }
-
-            if ($column->isField('date_publish_berita')) {
+        ->setTdAttributes(function(Column $column) {
+            if ($column->isField('hit')) {
               return [
-                'width' => '15%',
+              'class' => 'bg-red-500 text-center',
               ];
             }
 
-            if ($column->isField('date_perubahan_berita')) {
+            if ($column->isField('is_berita_terbaru1')) {
                 return [
-                  'width' => '15%',
+                  'class' => 'text-center',
                 ];
-              }
-            
-        
+              }              
             return [];
           })
 
         ->setUseHeaderAsFooterEnabled()
         ->setHideBulkActionsWhenEmptyEnabled()
         ->setSingleSortingEnabled()
-         /*
-        
-        ->setSearchDebounce(1000)
-        ->setReorderDisabled() 
-        ->setSelectAllStatus(true)
-        */
         ;
     }
 
@@ -172,36 +137,73 @@ class BeritaTable extends DataTableComponent
                 ->searchable()
                 ->sortable()
                 ->hideIf(true),
+            Column::make("date_publish", "date_publish_berita")
+               ->hideIf(true),
+            Column::make("id_pengguna", "id_pengguna")
+               ->hideIf(true),
+            Column::make("status_berita", "status_berita")
+               ->hideIf(true),
+            Column::make("Biro")
+               ->label(
+                function ($row)  { 
+                     $id_pengguna = $row->id_pengguna;
+                    return $pengguna = Pengguna::where('id_pengguna', $id_pengguna);
+                                $getbiro = $pengguna->biro;
+                    $nama_biro = '';
+                    if($getbiro){
+                        $nama_biro = $getbiro->nama_biro; 
+                    }
+                    return '<span class="badge bg-info">'.$nama_biro.'</span>';
+                })
+             ->html()
+               ->hideIf(true),
            
-            Column::make('Judul Berita')
+            Column::make('Judul Berita', "judul_berita")
                 ->searchable()
                 ->label(
                     function ($row)  { 
                         if($row->status_berita=='Publish') {
-                        return  '<a href="https://www.portaljtv.com/news/'.$row->seo_berita.'" target="_blank">'.$row->judul_berita.'</a>' ;
+                            $id_pengguna = $row->id_pengguna;
+                            if($id_pengguna){
+                                $pengguna = Pengguna::where('id_pengguna', $id_pengguna)->first();
+                                $getbiro = $pengguna->biro;
+                                $seo_biro = '';
+                                if($getbiro != null){
+                                $seo_biro = $getbiro->seo;
+                                $nama_biro = $getbiro->nama_biro;
+                                }
+                            }
+                        return  '<a href="https://www.portaljtv.com/news/'.$seo_biro.'/'.$row->seo_berita.'" target="_blank">'.$row->judul_berita.'</a>' ;
                       }else{
                         return $row->judul_berita; 
                       }
                     })
                  ->html(),
 
-            Column::make("Status", "status_berita")                
+            Column::make("Status",  "is_berita_terbaru1")                
                 ->searchable()
                 ->sortable()
-                ->format(function( $status_berita ) {
-                    if($status_berita=='Publish'){
-                        return '<span class="badge bg-success">Publish</span>';
-                    }elseif($status_berita=='Schedule'){
-                        return '<span class="badge bg-info">Schedule</span>';
-                    }elseif($status_berita=='Draft'){
-                        return '<span class="badge bg-secondary">Draft</span>';
-                    }elseif($status_berita=='trash'){
-                        return '<span class="badge bg-danger">Trash</span>';
+                ->label(function($row) {
+                     $id_pengguna = $row->id_pengguna;
+                    $pengguna = Pengguna::where('id_pengguna', $id_pengguna)->first();
+                    $getbiro = $pengguna->biro;
+                  $nama_biro = '';
+                  if($getbiro){
+                      $nama_biro = $getbiro->nama_biro; 
+                  }
+                    $bironama = '<span class="badge bg-secondary  ">'.$nama_biro.'</span>';
+
+                    if($row->status_berita=='Publish'){
+                        return '<span class="badge bg-success">Publish</span><br>'.$bironama;
+                    }elseif($row->status_berita=='Schedule'){
+                        return'<span class="badge bg-info">Schedule</span><br>'.$bironama;
+                    }elseif($row->status_berita=='Draft'){
+                        return'<span class="badge bg-secondary">Draft</span><br>'.$bironama;
+                    }elseif($row->status_berita=='trash'){
+                        return '<span class="badge bg-danger">Trash</span><br>'.$bironama;
                     }
-                  
                 })
                 ->html(),
-
                 
             Column::make("Terbaru")                
             ->label(function($row) {
@@ -211,20 +213,23 @@ class BeritaTable extends DataTableComponent
                     $terbaru = '<span class="badge bg-secondary"  id="terbaru_berita" data-val="0" data-id="'.$row->id_berita.'"><span class="mdi mdi-minus"></span></span>';
                 }
                 return $terbaru;
-              
             })
             ->html(),
             Column::make("Hit", "hit")                
                 ->searchable()
                 ->sortable(),
-            Column::make("Publish at", "date_publish_berita")
+            Column::make("Publish", "date_publish_berita")
                 ->sortable()
-                ->format(function( $date_publish_berita ) {
-                 
-                 echo  Carbon::parse($date_publish_berita)->format('j F y H:i:s');
+                ->label(function($row) {
+                    $date_publish = '<span class="badge bg-secondary" ><span class="mdi mdi-minus"></span></span>';
+                    if($row->date_publish_berita != "0000-00-00 00:00:00"){
+                        $date_publish =   Carbon::parse($row->date_publish_berita)->format('j F y H:i:s');
+                    }
+                    return $date_publish;
                 })
+            
                 ->html(),
-            Column::make("Updated at", "date_perubahan_berita")
+            Column::make("Updated", "date_perubahan_berita")
                 ->sortable()
                 ->format(function( $date_perubahan_berita ) {
                  
@@ -238,27 +243,23 @@ class BeritaTable extends DataTableComponent
                     $delete = '';
                       
                     if(filled(auth()->user()->getPermissionsViaRoles()->where('name', 'update berita')))
-                            {
-                                $edit = '<a href="'.route('berita.update','id='.$row->id_berita.'').'" target="_blank" class="btn btn-xs btn-secondary mb-1"><i class="mdi mdi-pencil mdi-12px"></i></a>';
+                            {$edit = '<a href="'.route('berita.update','id='.$row->id_berita.'').'" target="_blank" class="btn btn-xs btn-secondary mb-1"><i class="mdi mdi-pencil mdi-12px"></i></a>';
                             }; 
                     
                     if(filled(auth()->user()->getPermissionsViaRoles()->where('name', 'delete berita')))
-                            {
-                                $delete = '<button data-id="'.$row->id_berita.'" class="btn btn-xs btn-danger" id="trash_berita"><i class="mdi mdi-trash-can mdi-12px"></i></button>';  
+                            {$delete = '<button data-id="'.$row->id_berita.'" class="btn btn-xs btn-danger" id="trash_berita"><i class="mdi mdi-trash-can mdi-12px"></i></button>';  
                             }; 
                     
                     if($row->status_berita!='trash') {
                         return $edit.'  '.$delete;
                     }else{
-                     return $edit;
+                        return $edit;
                     }   
                                
                    })
                    ->html(),
-           
         ];
     }
-
 
     public function filters(): array
     {
@@ -271,7 +272,6 @@ class BeritaTable extends DataTableComponent
                 ->filter(function(Builder $builder, string $value) {
                     $builder->where('judul_berita', 'like', '%'.$value.'%');
                 }),
-            
         
             SelectFilter::make('Active')
                 ->setFilterPillTitle('User Status')
@@ -308,17 +308,18 @@ class BeritaTable extends DataTableComponent
         ];
     }
 
-
     public function builder(): Builder
     {
-      /*  return Cache::remember('get_berita', now()->addMinutes(10), function(){
-          
-            
-        });
-        */
-
+    
+        $role_id = auth()->user()->roles[0]->id;
+        $penggunas = auth()->user()->pengguna->biro->penggunaz->pluck('id_pengguna');
+       
         return Berita::query()
-        // ->where('status_berita', '!=', 'trash')
+        ->when($role_id, function ($query) use ($role_id,  $penggunas) {
+            if($role_id == 4){
+            return $query->whereIn('id_pengguna',  $penggunas);
+            }
+         })
         ->latest('is_berita_terbaru')
         ->latest('date_publish_berita')
         ->when($this->columnSearch['judul_berita'] ?? null, fn ($query, $judul_berita) => $query->where('judul_berita', 'like', '%' . $judul_berita . '%'));
@@ -333,35 +334,23 @@ class BeritaTable extends DataTableComponent
         ];
     }
 
-
     public function activate()
     {
         TbBerita::whereIn('id_berita', $this->getSelected())->update(['status_berita' => 'Publish']);
-
         $this->clearSelected();
-        // $this->clearSelected();
-        // $this->emit('refreshDatatable');
         $this->setRefreshTime(1000); 
         $this->setRefreshMethod('refresh');
-        
     }
-
-    /* public function cekRolePermission($value)
-    {
-        filled(auth()->user()->getPermissionsViaRoles()->where('name', $value));
-    } */
 
     public function deactivate()
     {
         TbBerita::whereIn('id_berita', $this->getSelected())->update(['status_berita' => 'Draft']);
-
         $this->clearSelected();
     }
 
     public function trashed()
     {
         TbBerita::whereIn('id_berita', $this->getSelected())->update(['status_berita' => 'trash']);
-
         $this->clearSelected();
     }
 

@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
 
 use App\Services\Query\News\News;
+use Illuminate\Support\Arr;
 
 class BeritaController extends Controller
 {
@@ -80,21 +81,24 @@ class BeritaController extends Controller
         return $beritaheadline;
     }
 
-    public function BeritaTerbaru(News $News){
-        cache()->flush();
+    public function BeritaTerbaru($id, News $News){
+       
         $limit = request('limit') ?? config('jp.api_paginate');
         $limit = $limit >  config('jp.maxlimit') ? config('jp.maxlimit') : $limit;
 
         $section =[
             'section' => [
-                "title" => "Berita Terbaru",
-                "link" =>  config('jp.path_url_be')."api/news/terbaru"
+                "title" => "Berita Terbaru ".$id,
+                "link" =>  config('jp.path_url_be')."api/news/terbaru/".$id
             ]];
+            $adddata = [ 'seo_biro' => $id ];
+            $q_beritaterbaru = $News->getTerbaru($id, $limit)->map(function ($e)use ($adddata) {
+                $e['seo_biro']  = $adddata['seo_biro'];
+                return $e;
+            });
 
-        $beritaterbaru =   BeritaResource::collection($News->getTerbaru($limit))
-        ->additional($section);
-        
-        return  $beritaterbaru;
+        return BeritaResource::collection($q_beritaterbaru)->additional($section);
+          
     }
 
     public function beritaPilihan(News $News){

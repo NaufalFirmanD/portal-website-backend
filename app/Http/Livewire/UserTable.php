@@ -80,6 +80,8 @@ class UserTable extends DataTableComponent
                         return '<span class="badge bg-info">Editor</span>';
                     }elseif($level=='author'){
                         return '<span class="badge bg-warning">Author</span>';
+                    }else{
+                        return '<span class="badge bg-info">'.$level.'</span>';
                     }
                   
                 })

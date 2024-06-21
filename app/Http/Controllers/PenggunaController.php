@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Biro;
 use App\Models\Gallery;
 use App\Models\Navigation;
 use App\Models\Pengguna;
@@ -23,7 +24,8 @@ class PenggunaController extends Controller
                 ->get();
         $navigation = Navigation::oldest('id')
                 ->get();
-
+        $biro = Biro::oldest('id')->get();
+        
                 $user = User::orderBy('id','DESC')->paginate(5);
                 $all_users_with_all_their_roles = User::with('roles')->get();
                 $all_users_with_all_direct_permissions = User::with('permissions')->get();
@@ -39,6 +41,7 @@ class PenggunaController extends Controller
                 'pengguna'=> $tb_pengguna,
                 'roles'=> $all_roles,
                 'menu'=> $navigation,
+                'list_biro'=> $biro,
         ];
 
         return view('master.pengguna.index', $data);
@@ -49,7 +52,8 @@ class PenggunaController extends Controller
 
         $dataUser  = User::with(['pengguna' => function($query){
                                  $query->orderBy('id_pengguna', 'asc');
-                         }])->with('roles')->findOrFail($getid);
+                         }])->with('roles')
+                         ->findOrFail($getid);
 
         $img_pengguna = $dataUser->pengguna->gambar_pengguna;
 
@@ -114,6 +118,7 @@ class PenggunaController extends Controller
                 'gambar_pengguna' => $request->gambar_pengguna,
                 'seo' => $this->slugify($request->username),
                 'id_user' => $lastId ,
+                'id_biro' =>$request->id_biro,
             ];
 
             $create_pengguna = Pengguna::create($insert_pengguna);
@@ -149,9 +154,6 @@ class PenggunaController extends Controller
         $request->validate([
                 'username' => ['required', 'string', 'max:255'],
                 'email' => ['required', 'string', 'email', 'max:255'],
-                // 'id_role' => 'required',
-                // 'nama_pengguna' => 'required',
-                // 'gambar_pengguna' => 'required',
         ]);
 
         $param_update = [
@@ -164,6 +166,7 @@ class PenggunaController extends Controller
                 'nama_pengguna' => $request->nama_pengguna,
                 'gambar_pengguna' => $request->gambar_pengguna,
                 'seo' => $this->slugify($request->username),
+                'id_biro' =>$request->id_biro,
         ];
     
         $update_user = User::findOrFail($request->id_user)->syncRoles($request->id_role)

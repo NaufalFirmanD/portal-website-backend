@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\BeritaResource;
 use App\Models\Berita;
 use App\Models\Gallery;
 use App\Models\HitCounter;
@@ -18,14 +19,47 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use DateTime;
 use DateTimeZone;
+
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
+
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Auth;
 use PhpParser\Node\Stmt\Return_;
 
 class AdminBeritaController extends Controller
 {
+
+    public function __construct()
+    {
+        $this->middleware('auth');
+       
+    }
+    
+    public function paginate($items, $perPage = 50, $page = null, $options = [])
+        {
+            $page = $page ?: (Paginator::resolveCurrentPage() ?: 1);
+            $items = $items instanceof Collection ? $items : Collection::make($items);
+            return new LengthAwarePaginator($items->forPage($page, $perPage), $items->count(), $perPage, $page, $options);
+        }
+
     //
     public function index()
     {
+    
+          $user  =  Auth::user();
+              /*   $user_id =  Auth::user()->id;
+                $pengguna = User::find($user_id)->pengguna;
+                $biro = User::find($user_id)->pengguna->biro;
+                $databerita = Berita::paginate(50);
+                $databiro = $biro->berita;           */ 
+                
+                // return $items = $this->paginate($databiro);
+                
+                // return $databerita;
+
+                    //   $getdata->pengguna();
         return view('konten.berita.index');
     }
 
@@ -180,20 +214,33 @@ class AdminBeritaController extends Controller
         $pengguna_list = Pengguna::where('level', '=', '3')
         ->oldest('id_pengguna')->get();
 
-        $dataEditor = User::with(['pengguna' => function($query){
-            $query->orderBy('id_pengguna', 'asc');
-            }])->whereHas("roles", function($q){ $q->where("name", "editor"); })->get();
-
-        $dataPengguna = User::with(['pengguna' => function($query){
-            $query->orderBy('id_pengguna', 'asc');
-            }])->whereHas("roles", function($q){ $q->where("name", "author"); })->get();
-
+      
         // return   $dataPengguna;
         $kategori_list = NewKategori::where('main_kategori_berita', null)
         ->where('status_kategori_berita', 1)->get();
 
         $id_pengguna = auth()->user();
         $pengguna_data = Pengguna::where('id_user', auth()->user()->id)->firstOrFail();
+        
+        if($pengguna_data->level == 4){
+            $dataEditor = User::with(['pengguna' => function($query){
+                $query->orderBy('id_pengguna', 'asc');
+                }])->where('id', $id_pengguna->id)
+                ->get();
+
+            $dataPengguna =  User::with(['pengguna' => function($query){
+                $query->orderBy('id_pengguna', 'asc');
+                }])->where('id', $id_pengguna->id)
+                ->get();
+        }else{
+            $dataEditor = User::with(['pengguna' => function($query){
+                $query->orderBy('id_pengguna', 'asc');
+                }])->whereHas("roles", function($q){ $q->where("name", "editor"); })->get();
+    
+            $dataPengguna = User::with(['pengguna' => function($query){
+                $query->orderBy('id_pengguna', 'asc');
+                }])->whereHas("roles", function($q){ $q->where("name", "author"); })->get();
+        }
 
         $data = array();
         $data = [   
@@ -212,6 +259,9 @@ class AdminBeritaController extends Controller
     // public function getEdit($id)
     public function getEdit(Request $request)
     {
+        $id_pengguna = auth()->user();
+        $get_biro = auth()->user()->pengguna->biro;
+        $id_biro =  $get_biro->seo;
         $id = $request->id;
         $pengguna_list = Pengguna::where('level', '=', '3')
         ->oldest('id_pengguna')->get();
@@ -221,14 +271,26 @@ class AdminBeritaController extends Controller
         $kategori_list = NewKategori::where('main_kategori_berita', null)
                             ->where('status_kategori_berita', 1)->get();
 
-        $dataPengguna = User::with(['pengguna' => function($query){
-                                $query->orderBy('id_pengguna', 'asc');
-                                }])->whereHas("roles", function($q){ $q->where("name", "author"); })->get();
+        if($pengguna_data->level == 4){
+            $dataEditor = User::with(['pengguna' => function($query){
+                $query->orderBy('id_pengguna', 'asc');
+                }])->where('id', $id_pengguna->id)
+                ->get();
 
-        $dataEditor = User::with(['pengguna' => function($query){
-            $query->orderBy('id_pengguna', 'asc');
-            }])->whereHas("roles", function($q){ $q->where("name", "editor"); })->get();
+            $dataPengguna =  User::with(['pengguna' => function($query){
+                $query->orderBy('id_pengguna', 'asc');
+                }])->where('id', $id_pengguna->id)
+                ->get();
+        }else{
 
+            $dataPengguna = User::with(['pengguna' => function($query){
+                                    $query->orderBy('id_pengguna', 'asc');
+                                    }])->whereHas("roles", function($q){ $q->where("name", "author"); })->get();
+
+            $dataEditor = User::with(['pengguna' => function($query){
+                $query->orderBy('id_pengguna', 'asc');
+                }])->whereHas("roles", function($q){ $q->where("name", "editor"); })->get();
+        }
 
         $tags_berita = TaxonomyTagging::select('tb_tag.nama_tag as namatag', 'tb_tag.seo_tag as seo_tag')
         ->where('tagging.id_berita', $id)
@@ -269,6 +331,7 @@ class AdminBeritaController extends Controller
             $path_server = 'https://www.portaljtv.com/images/broken.webp';    
         }
     
+        $link_news = config('jp.path_url_fe').'news/'.$id_biro.'/'.$item->seo_berita;
 
      $data = array();
      $data = [   
@@ -279,6 +342,7 @@ class AdminBeritaController extends Controller
              'tags_berita'      => $tags_berita,
              'item'          => $item,
              'list_editor'   => $dataEditor,
+             'link_news'    => $link_news,
              'status_form'   => 'edit_form',
      ];
      
@@ -292,7 +356,7 @@ class AdminBeritaController extends Controller
             'seo_berita' => 'required',
             'id_pengguna' => 'required',
             'id_author' => 'required',
-            'id_editor' => 'required',
+            // 'id_editor' => 'required',
             'rangkuman_berita' => 'required',
             'status_berita' => 'required',
         ]);
@@ -315,11 +379,11 @@ class AdminBeritaController extends Controller
             'rangkuman_berita' => $request->rangkuman_berita,
             'status_berita'             => $request->status_berita,
             'date_publish_berita'       => $request->date_publish_berita,
-            'expired_berita'            => $request->expired_berita,
+            // 'expired_berita'            => $request->expired_berita,
             'date_perubahan_berita'     => now(),
             'jam_publish_berita'        => date('H:i', strtotime($request->date_publish_berita)),
             'id_kategori'               => $request->id_kategori,
-            'id_subkategori_berita'     => $request->id_subkategori_berita,
+            // 'id_subkategori_berita'     => $request->id_subkategori_berita,
             'pengunjung_berita'         => '-',
             'tipe_berita'               => '-',
             'gambar_depan_berita'       => $request->addimage_berita,
@@ -478,7 +542,7 @@ class AdminBeritaController extends Controller
             'id_pengguna' => 'required',
             'id_author' => 'required',
             'rangkuman_berita' => 'required',
-
+            // 'id_editor' => 'required',
             'status_berita' => 'required',
             'date_publish_berita' => 'required',
         ]);
@@ -583,11 +647,11 @@ class AdminBeritaController extends Controller
 
             'status_berita'             => $request->status_berita,
             'date_publish_berita'       => $request->date_publish_berita,
-            'expired_berita'            => $date_exp,
+            // 'expired_berita'            => $date_exp,
             'date_perubahan_berita'     => now(),
             'jam_publish_berita'        => date('H:i', strtotime($request->date_publish_berita)),
             'id_kategori'               => $request->id_kategori,
-            'id_subkategori_berita'     => $request->id_subkategori_berita,
+            // 'id_subkategori_berita'     => $request->id_subkategori_berita,
             'pengunjung_berita'         => '-',
             'tipe_berita'               => '-',
 

@@ -22,6 +22,17 @@ class Pengguna extends Model
         return $this->belongsTo(User::class , 'id_user', 'id');
     }
 
+    public function biro(): BelongsTo
+    {
+        return $this->belongsTo(Biro::class , 'id_biro', 'id');
+    }
+
+    public function berita()
+    {
+        return $this->hasMany(Berita::class , 'id_pengguna', 'id_pengguna');
+    }
+
+
     public function imageUsers()
     {
         $img = $this->gambar_pengguna;

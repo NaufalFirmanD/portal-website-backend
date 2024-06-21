@@ -3,7 +3,9 @@
 namespace App\Services\Query\News;
 
 use App\Models\Berita;
+use App\Models\Biro;
 use App\Models\TaxonomyTagging;
+use Illuminate\Contracts\Database\Eloquent\Builder;
 
 class News
 {
@@ -21,14 +23,18 @@ class News
         );
     }
 
-    public function getTerbaru($limit)
+    public function getTerbaru($id, $limit)
     {   
-        return  cache()->lock("get_BeritaTerbaru", 10)->get(
-            fn () => cache()->remember('BeritaTerbaru', now()->addMinutes(1), function () use ($limit) {
+        cache()->flush();
+        return  cache()->lock("get_BeritaTerbaru".$id, 10)->get(
+            fn () => cache()->remember('BeritaTerbaru'.$id, now()->addMinutes(1), function () use ($id, $limit) {
+                    $getbiro = Biro::where('seo', $id)->first();
+                    $penggunas = $getbiro->penggunaz->pluck('id_pengguna');
                    return Berita::latest('is_berita_terbaru')
+                    ->whereIn('id_pengguna', $penggunas)
                     ->latest('date_publish_berita') 
                     ->where('status_berita', 'Publish')
-                    // ->where('is_berita_terbaru', '1')
+                    ->with('pengguna')
                     ->paginate($limit);
              
             })

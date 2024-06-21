@@ -10,7 +10,7 @@ class KategoriIklan extends Model
 {
     use HasFactory, SoftDeletes;
     protected $guarded = [];
-    protected $table = 'tb_kategori_iklan';
+    protected $table = 'kategori_iklan';
     protected $dates = ['deleted_at'];
 
     public function iklan()

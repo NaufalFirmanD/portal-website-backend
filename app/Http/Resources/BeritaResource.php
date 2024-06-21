@@ -20,6 +20,7 @@ class BeritaResource extends JsonResource
         return [
             'title' => $this->judul_berita,
             'seo' => $this->seo_berita,
+            'seo_biro' => $this->seo_biro,
             'status' => $this->status_berita,
             'photo' =>  $this->imageNews(),
             'summary' => $this->rangkuman_berita,

@@ -3,8 +3,6 @@
       <link href="{{ asset('') }}assets/vendor/libs/dropzone/dropzone.min.css" rel="stylesheet">
       <script src="{{ asset('') }}assets/vendor/libs/dropzone/dropzone.min.js"></script>
       <link href="{{ asset('') }}assets/vendor/libs/cropper/cropper.css" rel="stylesheet"/>
-      <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10.16.6/dist/sweetalert2.all.min.js"></script>
-      <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/sweetalert2@10.10.1/dist/sweetalert2.min.css'>
 
   <style>
     .shows{
@@ -146,7 +144,6 @@
                 <div class="card">
                   <div class="card-body">
                     @livewire('user-table')
-                          {{-- <livewire:iklan-table/> --}}
                   </div>
                   </div>
                 </div>
@@ -326,23 +323,31 @@
                                   <div id="floatingKonfirmasiPassword" class="form-text">
                                 </div>
                               </div>
-                            
                         
                               <div class="form-floating form-floating-outline mb-3 mt-3">
                                 <select class="select2 form-select" 
                                     id="id_role" name="id_role">
                                     <option value="">-- Role ID --</option>                                                  
                                     @foreach ($roles as $data)
-                                    <option value="{{$data->id}}"
-                                        {{-- @if ($status_form === "edit_form")
-                                            {{ $data->id_navbar == $item->id_menu_berita ? 'selected' : '' }}
-                                        @endif --}}
-                                        >
+                                    <option value="{{$data->id}}" >
                                         {{$data->name}}
                                     </option>
                                     @endforeach
                                 </select>
                                 <label for="id_role"> Role ID</label>
+                              </div>
+
+                              <div class="form-floating form-floating-outline mb-3 mt-3">
+                                <select class="select2 form-select" 
+                                    id="id_biro" name="id_biro">
+                                    <option value="">-- Pilih Biro --</option>                                                  
+                                    @foreach ($list_biro as $data)
+                                    <option value="{{$data->id}}" >
+                                        {{$data->nama_biro}}
+                                    </option>
+                                    @endforeach
+                                </select>
+                                <label for="class"> Pilih Biro</label>
                               </div>
 
                             </div>
@@ -462,6 +467,8 @@
         $('#form_id').html('');
         $('#id_role').val('');
         $('#id_role').trigger('change');
+        $('#id_biro').val('');
+        $('#id_biro').trigger('change');
         $('.dz-message').removeClass('hides');
         $('.dz-message').addClass('shows');
     }
@@ -487,6 +494,7 @@
                 success:function(data)  
                 {  
                   var img_user = data.hasil.pengguna.gambar_pengguna;
+                  var edit_id_biro = data.hasil.pengguna.id_biro;
                 
                   $('#image_area').html('');
                 if (data.status == "success") {  
@@ -508,8 +516,12 @@
                     $('#email').val(data.hasil.email);
                     $('#gambar_pengguna').val(data.hasil.pengguna.gambar_pengguna);
                     $('#status_pengguna').val('edit');
+
                     $('#id_role').val(edit_id_role);
                     $('#id_role').trigger('change');
+
+                    $('#id_biro').val(edit_id_biro);
+                    $('#id_biro').trigger('change');
                   
                     $('.dz-message').addClass('hides');
                     $('#form_id').append(`<div class="card border-primary rounded mb-2"><img src="`+data.url_src+`" max-width: 90%; height="185px"/></div>`);
@@ -733,8 +745,6 @@
             dataType : "JSON",  
                 success:function(data)  
                 {  
-                
-                
                 if (data.status == "success") {  
               
                     Swal.fire('Updated!', data.messages ,'success'); 
@@ -772,8 +782,6 @@
               }
               return new Blob([ab], { type: 'image/jpeg' });
               }
-
-                
               // modal window template
               var modalTemplate = '<div class="modal fade modal_upload" tabindex="-1" role="dialog">' +
                       '<div class="modal-dialog modal-fullscreen" role="document">' +

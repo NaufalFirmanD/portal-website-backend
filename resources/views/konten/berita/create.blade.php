@@ -12,8 +12,6 @@
     <link href="{{ asset('') }}assets/vendor/libs/dropzone/dropzone.min.css" rel="stylesheet">
     <script src="{{ asset('') }}assets/vendor/libs/dropzone/dropzone.min.js"></script>
     <link href="{{ asset('') }}assets/vendor/libs/cropper/cropper.css" rel="stylesheet"/>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10.16.6/dist/sweetalert2.all.min.js"></script>
-    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/sweetalert2@10.10.1/dist/sweetalert2.min.css'>
 <style>
        .shows{
         display: block!important;
@@ -152,14 +150,6 @@
 
     @section('content')
         <div class="container-xxl flex-grow-1 container-p-y bg-white">
-             {{-- check if there is a notif.success flash session --}}
-             @if (Session::has('notif.success'))
-             <div class="bg-blue-300 mt-2 p-4">
-                 {{-- if it's there then print the notification --}}
-                 <span class="text-bold">{{ Session::get('notif.success') }}</span>
-             </div>
-             @endif
-           
              @if ($status_form === "create_form")
              <form action="{{ route('berita.store') }}" method="POST" enctype="multipart/form-data" autocomplete="off"
                 id="form_create_berita">
@@ -259,14 +249,6 @@
                                             @endforeach
                                         </select>
                                         <label for="author">Editor</label>
-
-
-                                       {{--  <input type="text" class="form-control" id="editor_berita" name="editor_berita" placeholder=" " 
-                                        aria-describedby="floatingInputEditor" value="@if ($status_form === "edit_form"){{ $item->editor_berita }}@endif">
-                                        <label for="Editor Berita">Editor Berita</label>
-                                        <div id="floatingInputEditor" class="form-text">
-                                        </div>
-                                        @error('editor_berita') <span class="text-danger">{{ $message }}</span> @enderror --}}
                                     </div>
                                 </div>
 
@@ -303,8 +285,7 @@
                            {{-- Editor ARTIKEL --}}
                             <div class="mb-3 quill-editor" id="editor" name="editor" spellcheck="false"></div>
 
-                            <textarea name="artikel_berita" id="artikel_berita" style="display:none;"
-                            class="form-control mb-3" cols="30" rows="10">@if($status_form == 'edit_form'){{ $item->artikel_berita}} @endif </textarea>
+                            <textarea name="artikel_berita" id="artikel_berita" style="display:none;" class="form-control mb-3" cols="30" rows="10">@if($status_form == 'edit_form'){{ $item->artikel_berita}} @endif </textarea>
                             
 
                             <div class="row mb-3">
@@ -313,8 +294,7 @@
                                         {{-- <label for="author">Rangkuman Berita</label> --}}
                                         <div class="form-group mb-3">
                                             <div class="form-floating form-floating-outline mb-4">
-                                                <textarea spellcheck="false" class="form-control text-dark" id="rangkuman_berita" rows="6"
-                                                name="rangkuman_berita" wire:model="rangkuman_berita" placeholder="..." style="height: auto;color: black;"> @if($status_form == 'edit_form'){{ $item->rangkuman_berita}}
+                                                <textarea spellcheck="false" class="form-control text-dark" id="rangkuman_berita" rows="6" name="rangkuman_berita" wire:model="rangkuman_berita" placeholder="..." style="height: auto;color: black;"> @if($status_form == 'edit_form'){{ $item->rangkuman_berita}}
                                                 @endif</textarea>
                                                 <label for="rangkuman_berita">Rangkuman Berita</label>
                                             </div>
@@ -331,7 +311,7 @@
                         <div class="d-flex justify-content-between mb-3">
                             <h5 class="card-action-title" style="margin-bottom: 0rem;">Setting</h5>
                             @if ($status_form === "edit_form")
-                            <a href="{{ config('jp.path_url_fe').'news/'.$item->seo_berita }}" target="_blank" type="button"
+                            <a href="{{ $link_news }}" target="_blank" type="button"
                             class="btn btn-sm btn-white waves-effect waves-light" data-bs-toggle="tooltip" 
                             data-bs-placement="top" data-bs-original-title="Lihat Berita">Preview <span class="mdi mdi-web"></span></a>
                             @endif
@@ -385,8 +365,7 @@
                                                             value="@if($status_form == 'edit_form'  )
                                                                 @if($item->date_publish_berita !='0000-00-00 00:00:00')
                                                                 {{ $item->date_publish_berita}}
-                                                                @else
-                                                                2100-01-01 00:00 @endif
+                                                                @else 0000-00-00 00:00 @endif
                                                             @endif"
                                                             id="tgl-publish"  name="date_publish_berita"/>
                                                         <label for="tgl-publish">Tanggal Publish</label>
@@ -394,24 +373,20 @@
                                                     </div>
                                                     <!-- /Datetime Picker-->
                                                         
-                                                    <div class="form-floating form-floating-outline mb-3" id="div_edit_publish_berita">
+                                                    <div class="form-floating form-floating-outline mb-3 hides" id="div_edit_publish_berita">
                                                         <input type="text"
                                                             class="form-control" placeholder="Tanggal Publish"
-                                                            value="@if($status_form == 'edit_form'  )  @if($item->date_publish_berita !='0000-00-00 00:00:00'){{ $item->date_publish_berita}}@else 2100-01-01 00:00 @endif @endif"
+                                                            value="@if($status_form == 'edit_form'){{  $item->date_publish_berita === "0000-00-00 00:00:00" ? "0000-00-00 00:00" : $item->date_publish_berita }}@endif"
                                                             id="edit_publish_berita"  name="edit_publish_berita"/>
                                                         <label for="edit_publish_berita">Edit Tanggal Publish</label>
                                                     </div>
                                                     <!-- Date Picker-->
-                                                    <div class="form-floating form-floating-outline mb-3" style="display:none;">
+                                                    <div class="form-floating form-floating-outline mb-3 hides">
                                                         <div class="form-floating form-floating-outline">
-                                                        <input type="text" class="form-control flatpickr-date" 
-                                                        value="@if($status_form == 'edit_form')
-                                                        {{ $item->expired_berita}}
-                                                        @else
-                                                        2100-01-01
-                                                        @endif"
+                                                        <input type="text" class="form-control" 
+                                                        value="@if($status_form == 'edit_form'){{ $item->expired_berita}} @else 0000-00-00 @endif"
                                                         placeholder="Tanggal Expired" 
-                                                        id="expired_berita" name="expired_berita" wire:model="expired_berita"/>
+                                                        id="expired_berita" name="expired_berita"/>
                                                         <label for="expired_berita">Tanggal Expired</label>
                                                         </div>
                                                     </div>
@@ -447,17 +422,12 @@
                                                     <select wire:model="id_kategori" id="id_kategori" name="id_kategori" class="select2 form-select">
                                                         <option value="0">-- Select Kategori --</option>
                                                         @foreach ($kategori_list as $data)
-                                                        <option value="{{$data->id_kategori_berita}}"
-                                                            {{-- @if ($status_form === "edit_form")
-                                                                {{ $data->id_navbar == $item->id_menu_berita ? 'selected' : '' }}
-                                                            @endif --}}
-                                                            >
+                                                        <option value="{{$data->id_kategori_berita}}">
                                                             {{$data->nama_kategori_berita}}
                                                         </option>
                                                         @endforeach
                                                     </select>
                                                     <label for="id_kategori">Kategori</label>
-                                                    @error('id_kategori') <span class="text-danger">{{ $message }}</span> @enderror
                                                 </div>
 
                                                 <div class="form-floating form-floating-outline mb-3"  style="display:none;">
@@ -470,23 +440,6 @@
                                                     </div>
                                                 </div>
                                                                                  
-                                                <div class="form-floating form-floating-outline mb-3">
-                                                    <select wire:model="id_subkategori_berita" id="id_subkategori_berita" name="id_subkategori_berita" class="select2 form-select">
-                                                        <option value="0">-- Select Sub Kategori --</option>
-                                                    </select>
-                                                    <label for="id_subkategori_berita">Sub Kategori</label>
-                                                    {{-- @error('id_subkategori_berita') <span class="text-danger">{{ $message }}</span> @enderror --}}
-                                                </div>
-
-                                                <div class="form-floating form-floating-outline mb-3" style="display:none;">
-                                                    <input type="text" class="form-control" id="val_id_subkategori_berita" 
-                                                    name="val_id_subkategori_berita" 
-                                                    value="@if($status_form == 'edit_form'){{$item->id_subkategori_berita}}@endif"
-                                                    placeholder=" " aria-describedby="floatingValSubKategori">
-                                                    <label for="Val SubKategori">Val SubKategori</label>
-                                                    <div id="floatingValSubKategori" class="form-text">
-                                                    </div>
-                                                </div>
                                             </div>
                                           </div>
                                         </div>
@@ -881,7 +834,7 @@
                                                     </div>
                                                     <div class="col-12 col-md-6">
                                                     <div class="form-floating form-floating-outline mb-3">
-                                                        <select wire:model="id_kategori" id="id_kategori" name="id_kategori" class="select2modal form-select">
+                                                        <select wire:model="id_kategori_berita" id="id_kategori_berita" name="id_kategori_berita" class="select2modal form-select">
                                                             <option value="0">-- Select Kategori --</option>
                                                             @foreach ($kategori_list as $data)
                                                             <option value="{{$data->id_kategori_berita}}"
@@ -893,8 +846,7 @@
                                                             </option>
                                                             @endforeach
                                                         </select>
-                                                        <label for="id_kategori">Kategori</label>
-                                                        @error('id_kategori') <span class="text-danger">{{ $message }}</span> @enderror
+                                                        <label for="id_kategori_berita">Kategori</label>
                                                     </div>
                                                     </div>
                                                     <div class="col-12 col-md-6">
@@ -1137,7 +1089,6 @@
             data: {},
             success: function(response) {
                 var suggestions = response;
-            //   console.log('response',response);
                    suggestions.map((item)=> {
                     whitelist.push(item.nama_tag);
                      })
@@ -1168,7 +1119,7 @@
             cek_tipe_berita();
             disabled_form_data_gallery();
             $('#simpan_data_gallery').addClass('hides');
-            $('#div_edit_publish_berita').addClass('hides');
+            // $('#div_edit_publish_berita').addClass('hides');
         });
         function enabled_form_data_gallery(){
           //  $('#form_data_gallery *').prop('disabled', false);
@@ -1195,7 +1146,7 @@
             }
             
             $(function () {
-            $('[data-toggle="tooltip"]').tooltip()
+             $('[data-toggle="tooltip"]').tooltip()
             })
 
            //clear disabled serialize form function
@@ -1209,12 +1160,6 @@
             window.livewire.on('updateModal', () => {
                 $('#updateModal').modal('show');
             });
-            
-
-            
-            // $(document).on('change', '#status_berita', function () {
-              
-            // });
 
             //onchange checkbox tipe berita
             $(document).on('change', '#tipe_berita_utama_cx', function () {
@@ -1246,46 +1191,12 @@
             --------------------------------------------*/
         $('#id_kategori').on('change', function () {
             var idkategori = this.value;
-            var id_subkategori_berita = $('#val_id_subkategori_berita').val();
             var id_kategori = $('#val_id_kategori').val();
-            var namaform = $('#nama_form').val();
-
-            $.ajax({
-                url: "{{url('api/fetch-subkategoriNew')}}",
-                type: "POST",
-                data: {
-                    idkategori: idkategori,
-                    _token: '{{csrf_token()}}'
-                },
-                dataType: 'json',
-                success: function (res) {
-
-                    $('#id_subkategori_berita').html('<option value="">-- Pilih SubKategori --</option>');
-                    if(namaform=='edit' && idkategori==id_kategori)
-                         {
-                            $.each(res.subkategori, function (key, value) {
-                                $("#id_subkategori_berita").append('<option value="' + value
-                                    .id_kategori_berita + '">' + value.nama_kategori_berita+ '</option>');
-                            });
-                            $('#id_subkategori_berita').val(id_subkategori_berita).trigger('change');
-                         }
-                    else{
-                        $.each(res.subkategori, function (key, value) {
-                                $("#id_subkategori_berita").append('<option value="' + value
-                                    .id_kategori_berita + '">' + value.nama_kategori_berita+ '</option>');
-                            });
-                        }
-                }
-            });
         });
           
         //INFINITE LOAD
         var ENDPOINT = "{{url('/getimages_gallery')}}";
         var page = 1;
-
-        $(document).on('click', '#backNews', function () {
-            // window.location = window.close();
-        });
 
         $(document).on('click', '#updateStore', function () {
             save_edit_berita();
@@ -1908,6 +1819,7 @@
                                 var message_err = i; 
                             }
                             Swal.fire('Gagal Menyimpan', 'Silakan isi kolom ' + message_err , 'info');
+                            $('#updateStore').removeClass('disabled'); 
                             return false;
                         })
                
@@ -1965,13 +1877,16 @@
                                 var message_err = i; 
                             }
                             Swal.fire('Gagal Menyimpan', 'Silakan isi kolom ' + message_err , 'info');
+                            $('#storeBerita').removeClass('disabled');
                             return false;
+                          
                         })
                
                         console.log(jsonValue.message);
                     }
                 });  
             }
+
             cek_status_berita();
             //status berita
             $(document).on('change', '#status_berita', function(){
@@ -1981,22 +1896,30 @@
             function cek_status_berita(){
                 let val_status = $('#status_berita').val();
                 let edit_publish_berita = $('#edit_publish_berita').val();
-                
+               
                 let d = new Date();
-                let tanggal = d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+" "+d.getHours()+":"+d.getMinutes();          
+                let tanggal = d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+" "+d.getHours()+":"+d.getMinutes();  
+             
                 var formname = $('#nama_form').val();
                 if(formname=='edit'){
                     if(val_status=='Schedule' || val_status=='Publish'){
                         document.getElementById('div-tgl-publish').style.display = 'block';
                         document.getElementById('div-add-publish-berita').style.display = 'none';
+                        let tgl_publish_edit = '';
+                        tgl_publish_edit = (edit_publish_berita == "0000-00-00 00:00") ?  tanggal : edit_publish_berita ;  
 
                         $('#tgl-publish').flatpickr({
                         disableMobile: true,
                         enableTime: true,
                         time_24hr: true,
-                        defaultDate: edit_publish_berita,
+                        defaultDate: tgl_publish_edit,
                         dateFormat: 'Y-m-d H:i'
                         });
+                    } else if(val_status=='Draft' || val_status==''){
+                        document.getElementById('div-tgl-publish').style.display = 'none';
+                        document.getElementById('div-add-publish-berita').style.display = 'none';
+                        $('#tgl-publish').val('0000-00-00 00:00');
+                        $('#expired_berita').val('0000-00-00');
                     }
                     
                 }else{
@@ -2011,13 +1934,14 @@
                             defaultDate: tanggal,
                             dateFormat: 'Y-m-d H:i'
                             });
+                    }else if(val_status=='Draft' || val_status==''){
+                        document.getElementById('div-tgl-publish').style.display = 'none';
+                        document.getElementById('div-add-publish-berita').style.display = 'none';
+                        $('#tgl-publish').val('0000-00-00 00:00');
+                        $('#expired_berita').val('0000-00-00');
                     }
                 }
-                if(val_status=='Draft' || val_status==''){
-                    document.getElementById('div-tgl-publish').style.display = 'none';
-                    document.getElementById('div-add-publish-berita').style.display = 'none';
-                    $('#tgl-publish').val('2100-01-01 00:00');
-                }
+               
             }
            
                 const contentDivs = document.querySelectorAll('.custom-option-icon');
@@ -2050,15 +1974,18 @@
             $('#embed-submit').click(function() {
                 var v_src = $('#url_embed').val();
                 var val_socmed = $('input[name="radio_embed_socmed"]:checked').val();
-                if(val_socmed=='twitter'){
-                    insertEmbedTwitter(v_src);
-                }else if(val_socmed=='facebook'){
-                    insertEmbedFB(v_src);
-                }else if(val_socmed=='instagram'){
-                    insertEmbedIG(v_src);
-                }else if(val_socmed=='youtube'){
-                    insertEmbedYT(v_src);
+                if(v_src != ''){
+                    if(val_socmed=='twitter'){
+                        insertEmbedTwitter(v_src);
+                    }else if(val_socmed=='facebook'){
+                        insertEmbedFB(v_src);
+                    }else if(val_socmed=='instagram'){
+                        insertEmbedIG(v_src);
+                    }else if(val_socmed=='youtube'){
+                        insertEmbedYT(v_src);
+                    }
                 }
+                
             });
 
             //youtube embed

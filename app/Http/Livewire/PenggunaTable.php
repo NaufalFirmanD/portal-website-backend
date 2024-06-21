@@ -87,13 +87,15 @@ class PenggunaTable extends DataTableComponent
                 ->searchable()
                 ->sortable()
                 ->format(function( $level ) {
-     
+                  
                     if($level=='admin'){
                         return '<span class="badge bg-primary">Admin</span>';
                     }elseif($level=='editor'){
                         return '<span class="badge bg-info">Editor</span>';
                     }elseif($level=='author'){
                         return '<span class="badge bg-warning">Author</span>';
+                    }else{
+                        return '<span class="badge bg-warning">'.$level.'</span>';
                     }
                   
                 })

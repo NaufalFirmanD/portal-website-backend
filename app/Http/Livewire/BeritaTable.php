@@ -310,10 +310,8 @@ class BeritaTable extends DataTableComponent
 
     public function builder(): Builder
     {
-    
         $role_id = auth()->user()->roles[0]->id;
         $penggunas = auth()->user()->pengguna->biro->penggunaz->pluck('id_pengguna');
-       
         return Berita::query()
         ->when($role_id, function ($query) use ($role_id,  $penggunas) {
             if($role_id == 4){

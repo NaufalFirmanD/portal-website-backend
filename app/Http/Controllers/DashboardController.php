@@ -24,17 +24,21 @@ class DashboardController extends Controller
         $month = $Now->format('M');
         $month =3;
 
+        $role_id = auth()->user()->roles[0]->id;
+        $penggunas = auth()->user()->pengguna->biro->penggunaz->pluck('id_pengguna');
+
    
         $this_month = Berita::whereYear('date_publish_berita', $Now->format('Y'))
-                    ->whereMonth('date_publish_berita',$month)->count();
-        $berita = Berita::count();
-        $publish_news = Berita::where('status_berita','=','Publish')->count();
-        $draft_news = Berita::where('status_berita','=','Draft')->count();
-        $opini = Opini::where('tipe_opini','=','opini')->count();
+                    ->whereMonth('date_publish_berita',$month)
+                    ->whereIn('id_pengguna',  $penggunas)->count();
+        $berita = Berita:: whereIn('id_pengguna',  $penggunas)->count();
+        $publish_news = Berita::where('status_berita','=','Publish')->whereIn('id_pengguna',  $penggunas)->count();
+        $draft_news = Berita::where('status_berita','=','Draft')->whereIn('id_pengguna',  $penggunas)->count();
+        $opini = Opini::where('tipe_opini','=','opini')->whereIn('id_penulis_opini',  $penggunas)->count();
         $publish_opini = Opini::where('status_opini','=','Publish')
-                                ->where('tipe_opini','=','opini')->count();
+                                ->where('tipe_opini','=','opini')->whereIn('id_penulis_opini',  $penggunas)->count();
         $draft_opini = Opini::where('status_opini','=','Draft')
-                        ->where('tipe_opini','=','opini')->count();
+                        ->where('tipe_opini','=','opini')->whereIn('id_penulis_opini',  $penggunas)->count();
         $penulis = Penulis::count();
         $pengguna = User::count();
 
@@ -80,6 +84,7 @@ class DashboardController extends Controller
                             WHEN month(date_publish_berita)=12 then '#b1962b' END) as HIGHLIGHT"),
                             ) 
                     ->where('status_berita','Publish')
+                    ->whereIn('id_pengguna',  $penggunas)
                     ->groupBy(DB::raw("Month(date_publish_berita)"))
                     ->groupBy(DB::raw("Year(date_publish_berita)"))
                     ->groupBy("BULAN","COLOR","HIGHLIGHT")
@@ -91,18 +96,9 @@ class DashboardController extends Controller
                     
                     $dataku = json_encode($DataBerita);
                   
-        // echo "<pre>";print_r($DataBerita);exit;
-                  
-                    // echo  $data['count'] = json_encode($DataBerita);exit;
-                      
-                    // $dataku = $DataBerita->values();
 
-                    
-
-                    // echo json_encode($DataBerita);exit;
-        // echo $total_berita;exit;
         $data = array();
-       $data = [   
+        $data = [   
                 'DataBerita'=> $dataku,
                 'this_month'=> $this_month,
                 'news_count'=> $berita,

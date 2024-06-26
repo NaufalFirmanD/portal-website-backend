@@ -33,20 +33,34 @@ id="layout-navbar">
 
 
     <!-- User -->
-    
+    <?php $img = Auth::user()->pengguna->nama_pengguna;
+    $filepath = public_path('assets/foto-profil/').$img;
+    $path_img = config('jp.path_url_be').config('jp.path_img_profile').$img;
+    $local_img = url('assets/foto-profil/'.$img);   
+
+   
+    if (file_exists($filepath) && $img!='') {
+        $filepath_img=  $local_img;
+    }else{
+            $filepath_img= asset(config('jp.path_url_no_img'));
+    }
+
+    ?>
     <li class="nav-item navbar-dropdown dropdown-user dropdown">
       <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
         <div class="avatar avatar-online">
-          <img src="{{ Auth::user()->imageUsers() }}" alt class="w-px-40 h-auto rounded-circle" />
+          <img src="{{  $filepath_img }}" alt class="w-px-40 h-auto rounded-circle" />
         </div>
       </a>
+    
       <ul class="dropdown-menu dropdown-menu-end">
         <li>
           <a class="dropdown-item" href="pages-account-settings-account.html">
             <div class="d-flex">
               <div class="flex-shrink-0 me-3">
                 <div class="avatar avatar-online">
-                  <img src="{{ Auth::user()->imageUsers() }}" alt class="w-px-40 h-auto rounded-circle" />
+               
+                  <img src="{{ $filepath_img }}" alt class="w-px-40 h-auto rounded-circle" />
                 </div>
               </div>
               <div class="flex-grow-1">

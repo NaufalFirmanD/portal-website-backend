@@ -11,6 +11,7 @@ use App\Http\Resources\PenggunaResource;
 use App\Http\Resources\PenulisResource;
 use App\Http\Resources\TagResource;
 use App\Models\Berita;
+use App\Models\Biro;
 use App\Models\Hit;
 use App\Models\Navbar;
 use App\Models\NewKategori;
@@ -118,25 +119,27 @@ class BeritaController extends Controller
         return  $beritapilihan;
     }
 
-    public function beritaPopuler(News $News){
+    public function beritaPopuler($id, News $News){
         $limit = request('limit') ?? config('jp.api_paginate');
         $limit = $limit >  config('jp.maxlimit') ? config('jp.maxlimit') : $limit;
 
         $section =[
             'section' => [
-                "title" => "Berita Terpopuler",
-                "link" =>  config('jp.path_url_be')."api/news/populer"
+                "title" => "Berita Terpopuler".$id,
+                "link" =>  config('jp.path_url_be')."api/news/populer/".$id
             ]];
 
-        //variable expired_berita2 mengacu pada apa (zen)
-        // echo $limit; exit;
-        $beritaterpopuler =   BeritaResource::collection($News->getPopuler($limit))
-        ->additional($section);
+            $adddata = [ 'seo_biro' => $id ];
+            $q_beritaterpopuler = $News->getPopuler($id, $limit)->map(function ($e)use ($adddata) {
+                $e['seo_biro']  = $adddata['seo_biro'];
+                return $e;
+            });
+
+        return BeritaResource::collection($q_beritaterpopuler)->additional($section);
         
-        return  $beritaterpopuler;
     }
 
-    public function beritaBreaking(News $News){
+    public function beritaBreaking($id, News $News){
         $limit = request('limit') ?? config('jp.api_paginate');
         $limit = $limit >  config('jp.maxlimit') ? config('jp.maxlimit') : $limit;
 
@@ -146,10 +149,14 @@ class BeritaController extends Controller
                 "link" =>  config('jp.path_url_be')."api/news/breaking"
             ]];
 
-        $beritabreaking =   BeritaResource::collection($News->getBreaking($limit))
-        ->additional($section);
+            
+            $adddata = [ 'seo_biro' => $id ];
+            $q_beritabreaking = $News->getBreaking($id, $limit)->map(function ($e)use ($adddata) {
+                $e['seo_biro']  = $adddata['seo_biro'];
+                return $e;
+            });
 
-        return  $beritabreaking;
+        return BeritaResource::collection($q_beritabreaking)->additional($section);
     }
 
     public function opiniget()

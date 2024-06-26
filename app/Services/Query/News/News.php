@@ -56,25 +56,34 @@ class News
         );
     }
 
-    public function getPopuler($limit)
+    public function getPopuler($id, $limit)
     {
-        return  cache()->lock("get_BeritaPopuler", 10)->get(
-            fn () => cache()->remember('BeritaPopuler', now()->addMinutes(5), function () use ($limit) {
+          cache()->flush();
+        return  cache()->lock("get_BeritaPopuler".$id, 10)->get(
+            fn () => cache()->remember('BeritaPopuler'.$id, now()->addMinutes(5), function () use ($id,$limit) {
+                $getbiro = Biro::where('seo', $id)->first();
+                $penggunas = $getbiro->penggunaz->pluck('id_pengguna');
+
                    return Berita::latest('hit')
+                   ->whereIn('id_pengguna', $penggunas)
                    ->where('status_berita', 'Publish')
                    ->where('expired_berita2', '<=','0')
-                   ->where('hit', '>','0')
+                   ->where('hit', '>=','0')
                    ->paginate($limit);
              
             })
         );
     }
 
-    public function getBreaking($limit)
+    public function getBreaking($id, $limit)
     {
-        return  cache()->lock("get_BeritaBreaking", 10)->get(
-            fn () => cache()->remember('BeritaBreaking', now()->addMinutes(5), function () use ($limit) {
+        return  cache()->lock("get_BeritaBreaking".$id, 10)->get(
+            fn () => cache()->remember('BeritaBreaking'.$id, now()->addMinutes(5), function () use ($id, $limit) {
+                $getbiro = Biro::where('seo', $id)->first();
+                $penggunas = $getbiro->penggunaz->pluck('id_pengguna');
+
                    return  Berita::latest('date_publish_berita')
+                   ->whereIn('id_pengguna', $penggunas)
                    ->where('status_berita', 'Publish')
                    ->limit(config('jp.api_paginate'))
                    ->paginate($limit);

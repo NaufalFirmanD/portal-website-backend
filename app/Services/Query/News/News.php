@@ -9,11 +9,16 @@ use Illuminate\Contracts\Database\Eloquent\Builder;
 
 class News
 {
-    public function getHeadline($limit)
+    public function getHeadline($id, $limit)
     {
-        return  cache()->lock("get_BeritaHeadline", 10)->get(
-            fn () => cache()->remember('BeritaHeadline', now()->addMinutes(5), function () use ($limit) {
+        return  cache()->lock("get_BeritaHeadline".$id, 10)->get(
+            fn () => cache()->remember('BeritaHeadline'.$id, now()->addMinutes(5), function () use ($id, $limit) {
+                $getbiro = Biro::where('seo', $id)->first();
+                $penggunas = $getbiro->penggunaz->pluck('id_pengguna');
+
                    return Berita::latest('date_publish_berita')
+                   ->with(['pengguna.biro'])
+                    ->whereIn('id_pengguna', $penggunas)
                     ->where('status_berita', 'Publish')
                     ->where('tipe_berita_utama', '1')
                     ->limit($limit)
@@ -25,12 +30,13 @@ class News
 
     public function getTerbaru($id, $limit)
     {   
-        cache()->flush();
+        // cache()->flush();
         return  cache()->lock("get_BeritaTerbaru".$id, 10)->get(
             fn () => cache()->remember('BeritaTerbaru'.$id, now()->addMinutes(1), function () use ($id, $limit) {
                     $getbiro = Biro::where('seo', $id)->first();
                     $penggunas = $getbiro->penggunaz->pluck('id_pengguna');
                    return Berita::latest('is_berita_terbaru')
+                    ->with(['pengguna.biro'])
                     ->whereIn('id_pengguna', $penggunas)
                     ->latest('date_publish_berita') 
                     ->where('status_berita', 'Publish')
@@ -41,13 +47,17 @@ class News
         );
     }
 
-    public function getPilihan($limit)
+    public function getPilihan($id, $limit)
     {
         // cache()->flush();
-        return  cache()->lock("get_BeritaPilihan", 10)->get(
-            fn () => cache()->remember('BeritaPilihan', now()->addMinutes(5), function () use ($limit) {
+        return  cache()->lock("get_BeritaPilihan".$id, 10)->get(
+            fn () => cache()->remember('BeritaPilihan'.$id, now()->addMinutes(5), function () use ($id, $limit) {
+                    $getbiro = Biro::where('seo', $id)->first();
+                    $penggunas = $getbiro->penggunaz->pluck('id_pengguna');
+
                    return Berita::latest('date_publish_berita')
-                //    ->latest('date_perubahan_berita')
+                   ->with(['pengguna.biro'])
+                   ->whereIn('id_pengguna', $penggunas)
                    ->where('tipe_berita_pilihan', 1)
                    ->where('status_berita', 'Publish')
                    ->paginate($limit);
@@ -58,13 +68,14 @@ class News
 
     public function getPopuler($id, $limit)
     {
-          cache()->flush();
+        //   cache()->flush();
         return  cache()->lock("get_BeritaPopuler".$id, 10)->get(
             fn () => cache()->remember('BeritaPopuler'.$id, now()->addMinutes(5), function () use ($id,$limit) {
                 $getbiro = Biro::where('seo', $id)->first();
                 $penggunas = $getbiro->penggunaz->pluck('id_pengguna');
 
                    return Berita::latest('hit')
+                   ->with(['pengguna.biro'])
                    ->whereIn('id_pengguna', $penggunas)
                    ->where('status_berita', 'Publish')
                    ->where('expired_berita2', '<=','0')
@@ -77,12 +88,14 @@ class News
 
     public function getBreaking($id, $limit)
     {
+        // cache()->flush();
         return  cache()->lock("get_BeritaBreaking".$id, 10)->get(
             fn () => cache()->remember('BeritaBreaking'.$id, now()->addMinutes(5), function () use ($id, $limit) {
                 $getbiro = Biro::where('seo', $id)->first();
                 $penggunas = $getbiro->penggunaz->pluck('id_pengguna');
 
                    return  Berita::latest('date_publish_berita')
+                   ->with(['pengguna.biro'])
                    ->whereIn('id_pengguna', $penggunas)
                    ->where('status_berita', 'Publish')
                    ->limit(config('jp.api_paginate'))
@@ -94,7 +107,7 @@ class News
 
     public function getDetail($id)
     {
-        cache()->flush();
+        // cache()->flush();
         return  cache()->lock("get_BeritaDetail", 10)->get(
             fn () => cache()->remember('detail'.$id, now()->addMinutes(2), function () use ($id) {
                 return $data_berita = Berita::where('seo_berita', $id)

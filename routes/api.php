@@ -43,9 +43,9 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
     //2. News
     Route::prefix('news')->controller(BeritaController::class)->group(function () {
-        Route::get('headline', 'beritaHeadline');
+        Route::get('headline/{id}', 'beritaHeadline');
         Route::get('terbaru/{id}', 'beritaTerbaru');
-        Route::get('pilihan', 'beritaPilihan');
+        Route::get('pilihan/{id}', 'beritaPilihan');
         Route::get('populer/{id}', 'beritaPopuler');
         Route::get('breaking/{id}', 'beritaBreaking');
         Route::get('detail/{id}', 'detailBerita');

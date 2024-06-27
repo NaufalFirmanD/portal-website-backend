@@ -29,6 +29,7 @@ class Berita extends Model
         return $this->belongsTo(Pengguna::class,'id_pengguna' ,'id_pengguna');
     }   
 
+  
 
 
     public function imageNews()

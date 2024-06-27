@@ -69,18 +69,18 @@ class BeritaController extends Controller
         return DetailBeritaResource::make($q_beritadetail)->additional($section);
     }
 
-    public function beritaHeadline(News $News){
+    public function beritaHeadline($id, News $News){
         $limit = request('limit') ?? config('jp.api_paginate');
         $limit = $limit >  config('jp.maxlimit') ? config('jp.maxlimit') : $limit;
 
         // return cache('users');
         $section =[
             'section' => [
-                'title' => 'Headline',
-                'link' =>  config('jp.path_url_be')."api/news/headline",
+                'title' => 'Headline '.$id,
+                'link' =>  config('jp.path_url_be')."api/news/headline/".$id,
             ]];
 
-        $beritaheadline = BeritaResource::collection($News->getHeadline($limit))
+        $beritaheadline = BeritaResource::collection($News->getHeadline($id, $limit))
         ->additional($section);
 
         return $beritaheadline;
@@ -96,31 +96,21 @@ class BeritaController extends Controller
                 "title" => "Berita Terbaru ".$id,
                 "link" =>  config('jp.path_url_be')."api/news/terbaru/".$id
             ]];
-            $adddata = [ 'seo_biro' => $id ];
-            $q_beritaterbaru = $News->getTerbaru($id, $limit)->map(function ($e)use ($adddata) {
-                $e['seo_biro']  = $adddata['seo_biro'];
-                return $e;
-            });
-
-        return BeritaResource::collection($q_beritaterbaru)->additional($section);
-          
+        return BeritaResource::collection($News->getTerbaru($id, $limit))->additional($section);
     }
 
-    public function beritaPilihan(News $News){
+    public function beritaPilihan($id, News $News){
         $limit = request('limit') ?? config('jp.api_paginate');
         $limit = $limit >  config('jp.maxlimit') ? config('jp.maxlimit') : $limit;
 
         $section =[
             'section' => [
-                "title" => "Berita Pilihan",
-                "link" =>  config('jp.path_url_be')."api/news/pilihan"
+                "title" => "Berita Pilihan ".$id,
+                "link" =>  config('jp.path_url_be')."api/news/pilihan/".$id
             ]];
 
 
-        $beritapilihan=   BeritaResource::collection($News->getPilihan($limit))
-        ->additional($section);
-        
-        return  $beritapilihan;
+        return BeritaResource::collection($News->getPilihan($id, $limit))->additional($section);
     }
 
     public function beritaPopuler($id, News $News){
@@ -129,18 +119,10 @@ class BeritaController extends Controller
 
         $section =[
             'section' => [
-                "title" => "Berita Terpopuler".$id,
+                "title" => "Berita Terpopuler ".$id,
                 "link" =>  config('jp.path_url_be')."api/news/populer/".$id
             ]];
-
-            $adddata = [ 'seo_biro' => $id ];
-            $q_beritaterpopuler = $News->getPopuler($id, $limit)->map(function ($e)use ($adddata) {
-                $e['seo_biro']  = $adddata['seo_biro'];
-                return $e;
-            });
-
-        return BeritaResource::collection($q_beritaterpopuler)->additional($section);
-        
+        return BeritaResource::collection($News->getPopuler($id, $limit))->additional($section);
     }
 
     public function beritaBreaking($id, News $News){
@@ -153,14 +135,7 @@ class BeritaController extends Controller
                 "link" =>  config('jp.path_url_be')."api/news/breaking"
             ]];
 
-            
-            $adddata = [ 'seo_biro' => $id ];
-            $q_beritabreaking = $News->getBreaking($id, $limit)->map(function ($e)use ($adddata) {
-                $e['seo_biro']  = $adddata['seo_biro'];
-                return $e;
-            });
-
-        return BeritaResource::collection($q_beritabreaking)->additional($section);
+        return BeritaResource::collection($News->getBreaking($id, $limit))->additional($section);
     }
 
     public function opiniget()

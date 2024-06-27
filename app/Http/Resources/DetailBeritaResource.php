@@ -18,6 +18,7 @@ class DetailBeritaResource extends JsonResource
       
        return [
         'title' => $this->judul_berita,
+        'seo_biro' => $this->seo_biro,
         'seo' => $this->seo_berita,
         'content' => $this->artikel_berita,
         'summary' => $this->rangkuman_berita,

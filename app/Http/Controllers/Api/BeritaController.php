@@ -60,9 +60,13 @@ class BeritaController extends Controller
             
         ];
 
-         return DetailBeritaResource::make($News->getDetail($id))
-        ->additional($section);
+        $data_berita = Berita::where('seo_berita', $id)
+                    ->where('status_berita', '!=', 'trash')
+                    ->firstOrFail();  
 
+        $get_biro = Pengguna::where('id_pengguna', $data_berita->id_pengguna)->with('biro')->first();
+        $q_beritadetail = $News->getDetail($id)->setAttribute('seo_biro' , $get_biro->biro->seo);
+        return DetailBeritaResource::make($q_beritadetail)->additional($section);
     }
 
     public function beritaHeadline(News $News){

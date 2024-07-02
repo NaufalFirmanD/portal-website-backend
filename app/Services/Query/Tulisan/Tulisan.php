@@ -76,6 +76,7 @@ class Tulisan
                 ->leftjoin('v_opini', 'v_opini.id_penulis_opini', '=', 'tb_penulis.id_penulis')
                 ->where('status_opini', 'Publish')
                 ->groupBy('v_opini.id_penulis_opini')
+                ->latest('v_opini.id_opini')
                 ->paginate($limit);  
 
             })
@@ -103,6 +104,7 @@ class Tulisan
                     ->leftjoin('tb_penulis', 'v_opini.id_penulis_opini', '=', 'tb_penulis.id_penulis')
                     ->leftjoin('tb_tipetulisan', 'v_opini.tipe_opini', '=', 'tb_tipetulisan.seo')
                     ->where(DB::raw('md5(tb_penulis.id_penulis)'), $user_token)
+                    ->latest('id_opini')
                     ->paginate($limit); 
             })
         );

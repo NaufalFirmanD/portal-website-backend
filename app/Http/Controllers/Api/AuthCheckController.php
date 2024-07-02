@@ -248,9 +248,8 @@ class AuthCheckController extends Controller
 
     //submit tulisan
     public function tulisanSubmit(Request $request){
+        $user_token = $request->input('user_token');
         $judul = $request->input('judul');
-         $user_token = $request->input('user_token');
-       
         $tipe_tulisan = $request->input('tipe');
         $tanggal = $request->input('tanggal');
         $konten = $request->input('isi');
@@ -289,6 +288,7 @@ class AuthCheckController extends Controller
 
             if($contents != null){
                 $foto = substr($foto, strrpos($foto, '/') + 1);
+              
                 Storage::put("upload-gambar/$foto", $contents);
                 $param_insert['gambar_opini'] = $foto;
             }
@@ -367,12 +367,8 @@ class AuthCheckController extends Controller
                 $param_update['gambar_opini'] = $foto;
             }
 
-        }else{
-          
         }
 
-
-  
 
     //  $param_update;
         if($profile && $opini){

@@ -4,10 +4,12 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        <!-- Favicon -->
+        <link rel="icon" type="image/x-icon" href="{{ asset('') }}assets/admin/images/favicon.ico" />
         <meta name="robots" content="noindex, nofollow"/>
         <meta name="googlebot" content="noindex, nofollow"/>
 
-        <title>CMS {{ config('app.name', 'CMS PortalJTV') }}</title>
+        <title>CMS {{ config('app.name', 'CMS Portal JTV') }}</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">

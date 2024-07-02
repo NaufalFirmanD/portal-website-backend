@@ -53,7 +53,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
         Route::get('kategori/{id}', 'kategori');
         Route::get('kanal/{id}', 'kanal');
         Route::get('search/{id}', 'search');
-        Route::get('tag/{id}', 'tag');
+        Route::get('tag/{id}', 'tag');   
         Route::get('author/{id}', 'author');  
         Route::post('search', 'searchBerita');  
        

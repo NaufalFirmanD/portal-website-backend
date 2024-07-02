@@ -19,8 +19,8 @@
 
     <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM STYLES -->
     <link href="{{ asset('theme/src/plugins/src/apex/apexcharts.css') }}" rel="stylesheet" type="text/css">
-<link href="{{ asset('theme/src/assets/css/light/dashboard/dash_1.css') }}" rel="stylesheet" type="text/css" />
-<link href="{{ asset('theme/src/assets/css/dark/dashboard/dash_1.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('theme/src/assets/css/light/dashboard/dash_1.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('theme/src/assets/css/dark/dashboard/dash_1.css') }}" rel="stylesheet" type="text/css" />
     @stack('css')
     <!-- END PAGE LEVEL PLUGINS/CUSTOM STYLES -->
 
@@ -40,9 +40,6 @@
 
     <!--  BEGIN MAIN CONTAINER  -->
     <div class="main-container" id="container">
-
-        {{-- <div class="overlay"></div>
-        <div class="search-overlay"></div> --}}
 
         <!--  BEGIN SIDEBAR  -->
              @include('layouts.partials.sidebar')
@@ -79,7 +76,6 @@
 
     <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
     @stack('js')
-    {{-- <script src="{{ asset('') }}theme/src/plugins/src/apex/apexcharts.min.js"></script> --}}
     <script src="{{ asset('') }}theme/src/assets/js/dashboard/dash_1.js"></script>
     <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
 

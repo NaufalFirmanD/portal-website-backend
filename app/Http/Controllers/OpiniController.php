@@ -29,7 +29,7 @@ class OpiniController extends Controller
     public function jurnalisme_warga()
     {
         $jurnalisme_warga = OpiniResource::collection(Opini::where('status_opini', '=', 'Publish')
-        ->where('tipe_opini', 'berita')
+        // ->where('tipe_opini', 'berita')
         ->latest('id_opini')
         ->get());
         

@@ -33,9 +33,9 @@ class OpiniWargaTable extends DataTableComponent
     public function builder(): Builder
     {
         return  Opini::query()
+                    ->latest('id_opini')
                     ->latest('date_publish_opini')
                     ->latest('date_input_opini')
-                    ->latest('id_opini')
                     ->select('v_opini.*');
     }
 

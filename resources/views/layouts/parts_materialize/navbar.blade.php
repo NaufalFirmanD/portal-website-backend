@@ -8,21 +8,9 @@ id="layout-navbar">
 </div>
 
 <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
-  <!-- Search -->
-  <div class="navbar-nav align-items-center">
-    <div class="nav-item navbar-search-wrapper mb-0">
-      <a class="nav-item nav-link search-toggler fw-normal px-0" href="javascript:void(0);">
-        <i class="mdi mdi-magnify mdi-24px scaleX-n1-rtl"></i>
-        <span class="d-none d-md-inline-block text-muted">Search (Ctrl+/)</span>
-      </a>
-    </div>
-  </div>
-  <!-- /Search -->
-
+ 
   <ul class="navbar-nav flex-row align-items-center ms-auto">
-    <!-- Language -->
-  
-    <!--/ Language -->
+   
 
     <li class="nav-item me-1 me-xl-0">
       <a class="nav-link btn btn-text-secondary rounded-pill btn-icon hide-arrow waves-effect waves-light" 
@@ -33,7 +21,9 @@ id="layout-navbar">
 
 
     <!-- User -->
-    <?php $img = Auth::user()->pengguna->nama_pengguna;
+    <?php 
+  
+    $img = Auth::user()->pengguna->gambar_pengguna;
     $filepath = public_path('assets/foto-profil/').$img;
     $path_img = config('jp.path_url_be').config('jp.path_img_profile').$img;
     $local_img = url('assets/foto-profil/'.$img);   
@@ -72,22 +62,8 @@ id="layout-navbar">
             </div>
           </a>
         </li>
-        <li>
-          <div class="dropdown-divider"></div>
-        </li>
-        <li>
-          <a class="dropdown-item" href="pages-profile-user.html">
-            <i class="mdi mdi-account-outline me-2"></i>
-            <span class="align-middle">My Profile </span>
-          </a>
-        </li>
-        <li>
-          <a class="dropdown-item" href="pages-account-settings-account.html">
-            <i class="mdi mdi-cog-outline me-2"></i>
-            <span class="align-middle">Settings</span>
-          </a>
-        </li>
-        
+      
+       
         <li>
           <div class="dropdown-divider"></div>
         </li>
@@ -106,12 +82,5 @@ id="layout-navbar">
 </div>
 
 <!-- Search Small Screens -->
-<div class="navbar-search-wrapper search-input-wrapper d-none">
-  <input
-    type="text"
-    class="form-control search-input container-xxl border-0"
-    placeholder="Search..."
-    aria-label="Search..." />
-  <i class="mdi mdi-close search-toggler cursor-pointer"></i>
-</div>
+
 </nav>

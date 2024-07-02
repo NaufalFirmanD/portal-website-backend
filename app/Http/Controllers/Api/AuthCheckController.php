@@ -289,7 +289,7 @@ class AuthCheckController extends Controller
             if($contents != null){
                 $foto = substr($foto, strrpos($foto, '/') + 1);
               
-                Storage::disk('jtv')->put("opini/$foto", $contents);
+                Storage::disk('jtv')->put("upload-gambar/$foto", $contents);
                 $param_insert['gambar_opini'] = $foto;
             }
 
@@ -363,7 +363,7 @@ class AuthCheckController extends Controller
 
             if($contents != null){
                 $foto = substr($foto, strrpos($foto, '/') + 1);
-                Storage::disk('jtv')->put("opini/$foto", $contents);
+                Storage::disk('jtv')->put("upload-gambar/$foto", $contents);
                 $param_update['gambar_opini'] = $foto;
             }
 

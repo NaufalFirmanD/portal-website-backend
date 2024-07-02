@@ -289,7 +289,7 @@ class AuthCheckController extends Controller
             if($contents != null){
                 $foto = substr($foto, strrpos($foto, '/') + 1);
               
-                Storage::put("upload-gambar/$foto", $contents);
+                Storage::disk('jtv')->put("opini/$foto", $contents);
                 $param_insert['gambar_opini'] = $foto;
             }
 
@@ -363,7 +363,7 @@ class AuthCheckController extends Controller
 
             if($contents != null){
                 $foto = substr($foto, strrpos($foto, '/') + 1);
-                Storage::put("upload-gambar/$foto", $contents);
+                Storage::disk('jtv')->put("opini/$foto", $contents);
                 $param_update['gambar_opini'] = $foto;
             }
 
@@ -598,7 +598,7 @@ class AuthCheckController extends Controller
                     $ektensi = substr($type_img, strrpos($type_img, '/') + 1);
                     $fullname = "$urlName.$ektensi";
 
-                    Storage::put("foto-profil/$fullname", $contents);
+                    Storage::disk('jtv')->put("foto-profil/$fullname", $contents);
                     $newdata['image_penulis'] = $fullname;
                 }
 

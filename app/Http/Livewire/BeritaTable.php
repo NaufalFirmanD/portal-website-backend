@@ -173,7 +173,7 @@ class BeritaTable extends DataTableComponent
                                 $nama_biro = $getbiro->nama_biro;
                                 }
                             }
-                        return  '<a href="https://www.portaljtv.com/news/'.$seo_biro.'/'.$row->seo_berita.'" target="_blank">'.$row->judul_berita.'</a>' ;
+                        return  '<a href="https://www.portaljtv.com/news/'.$row->seo_berita.'" target="_blank">'.$row->judul_berita.'</a>' ;
                       }else{
                         return $row->judul_berita; 
                       }

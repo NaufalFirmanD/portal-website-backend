@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Traits\HasRoles;
+use Illuminate\Support\Str;
 
 class Berita extends Model
     {
@@ -29,7 +30,13 @@ class Berita extends Model
         return $this->belongsTo(Pengguna::class,'id_pengguna' ,'id_pengguna');
     }   
 
-  
+    public function is_youtube() 
+    {
+        $artikel_berita = $this->artikel_berita;
+        $find = "https://www.youtube.com/";
+        $checking = Str::contains($artikel_berita, $find);
+        return $checking ? '1' : null;
+    }
 
 
     public function imageNews()

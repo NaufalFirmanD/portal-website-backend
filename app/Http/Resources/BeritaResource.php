@@ -34,6 +34,7 @@ class BeritaResource extends JsonResource
             'seo_author'      => $this->seo_pengguna,
             'editor' => $this->editor_berita,
             'pic_author' => $this->imageNewsUsers(),
+            'is_youtube' => $this->is_youtube(),
         ];
     }
 

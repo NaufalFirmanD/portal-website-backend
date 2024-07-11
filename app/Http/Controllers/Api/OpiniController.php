@@ -146,11 +146,8 @@ class OpiniController extends Controller
                 $status = ["$stat_opini"];
             }
         } else{
-            $status = ["Draft", "Publish"];
+            $status = ["Publish"];
         }
-        
-
-        // return $status;
 
         $limit = request('limit') ?? config('jp.api_paginate');
         $limit = $limit >  config('jp.maxlimit') ? config('jp.maxlimit') : $limit;
@@ -165,12 +162,9 @@ class OpiniController extends Controller
                 ->first()
             )
         ];
-   
-
-        $opini = OpiniResource::collection($tulisan->getAuthorOpini($id, $status, $limit))
+        return  $opini = OpiniResource::collection($tulisan->getAuthorOpini($id, $status, $limit))
         ->additional($section);
-      
-        return  $opini;
+
     }
 
 

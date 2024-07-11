@@ -57,7 +57,7 @@ class Tulisan
        
         return  cache()->lock("get_AuthorOpini_$id".now(), 1)->get(
             fn () => cache()->remember('AuthorOpini_'.$id.now(), now()->addMinutes(1), function () use ($id, $status, $limit) {
-                   return Opini::where('tb_penulis.seo', $id)
+                   return Opini::where('v_opini.seo_penulis', $id)
                    ->leftjoin('tb_penulis', 'v_opini.id_penulis_opini', '=', 'tb_penulis.id_penulis')
                    ->leftjoin('tb_tipetulisan', 'v_opini.tipe_opini', '=', 'tb_tipetulisan.seo')
                    ->whereIn('status_opini', $status)

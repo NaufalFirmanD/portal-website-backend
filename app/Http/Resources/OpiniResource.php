@@ -22,14 +22,14 @@ class OpiniResource extends JsonResource
             'caption'   => $this->caption_gambar_opini,
             'status'    => $this->status_opini,
             'date'      => $this->date_publish_opini,
-            'author'      => $this->nama_penulis,
+            'author'      => $this->nama_penulis ?? '',
             'seo_author'      => $this->seo_penulis,
 
             'pic_author'  => $this->imageOpiniUsers(),
             'desc_author' => $this->tentang_penulis,
-            'category' => $this->judul,
-            'seo_category' => $this->seo,
-            'type_category' => $this->kategori,
+            'category' => $this->category,
+            'seo_category' => $this->seo_category,
+            'type_category' => $this->type_category,
         ];
     }
 

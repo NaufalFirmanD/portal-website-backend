@@ -221,7 +221,7 @@ class BeritaController extends Controller
         $limit = $limit >  config('jp.maxlimit') ? config('jp.maxlimit') : $limit;
 
          $author_name = BeritaResource::collection(Berita::latest('date_perubahan_berita')
-        ->where('rubrik', 1)
+        // ->where('rubrik', 1)
         ->where('status_berita', 'Publish')
         ->where('seo_pengguna', $id)
         ->paginate($limit))

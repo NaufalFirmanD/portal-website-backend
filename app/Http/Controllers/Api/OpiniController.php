@@ -136,9 +136,7 @@ class OpiniController extends Controller
     // konsultasiauthor
     public function konsultasiauthor(Request $request, $id, Tulisan $tulisan)
     {   
-
          $stat_opini = request('status');
-
         if($stat_opini){
             if($stat_opini=='all' ){
                 $status = ["Draft", "Publish"];
@@ -162,9 +160,15 @@ class OpiniController extends Controller
                 ->first()
             )
         ];
-        return  $opini = OpiniResource::collection($tulisan->getAuthorOpini($id, $status, $limit))
-        ->additional($section);
 
+         $hasil_data = $tulisan->getAuthorOpini($id, $status, $limit);
+            if($hasil_data->total()> 0){
+                return  OpiniResource::collection($tulisan->getAuthorOpini($id, $status, $limit))->additional($section);
+            }else{
+                $data['status'] = "error";
+                $data['message'] = 'No Record data!';
+                return  $data; 
+            }
     }
 
 

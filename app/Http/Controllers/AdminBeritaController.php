@@ -359,12 +359,12 @@ class AdminBeritaController extends Controller
             // 'id_editor' => 'required',
             'rangkuman_berita' => 'required',
             'status_berita' => 'required',
+            'tags_berita' => 'required',
         ]);
 
         // Retrieve the validated input...
         $validator->validated();
-
-        $data_tags = array_column(json_decode($request->tags_berita), 'value'); // item
+      
         $ada = [];
 
         $param_insert = [
@@ -420,41 +420,44 @@ class AdminBeritaController extends Controller
                 }
         }
 
+        if($request->tags_berita){
+            $data_tags = array_column(json_decode($request->tags_berita), 'value'); // item
 
-        foreach($data_tags as $item){
-            $ada[$item] = "hapus";
-            $cek_tags = Tag::where('nama_tag', $item)->first();
-            // Jika Tagging Belum Ada
-            if($cek_tags == null){
-               $param_insert_tb_tag= [
-                 'nama_tag' => $item,
-                 'seo_tag' => $this->slugify($item),
-               ];
-               //Create New Tagging
-               $create_tb_tag = Tag::create($param_insert_tb_tag);
-               $lastIdTag = $create_tb_tag->id;
-
-               if($create_tb_tag){
-                   $param_insert_tagging= [
-                       'id_tag' => $lastIdTag,
+            foreach($data_tags as $item){
+                $ada[$item] = "hapus";
+                $cek_tags = Tag::where('nama_tag', $item)->first();
+                // Jika Tagging Belum Ada
+                if($cek_tags == null){
+                   $param_insert_tb_tag= [
+                     'nama_tag' => $item,
+                     'seo_tag' => $this->slugify($item),
+                   ];
+                   //Create New Tagging
+                   $create_tb_tag = Tag::create($param_insert_tb_tag);
+                   $lastIdTag = $create_tb_tag->id;
+    
+                   if($create_tb_tag){
+                       $param_insert_tagging= [
+                           'id_tag' => $lastIdTag,
+                           'id_berita' => $lastId,
+                         ];
+                         // Create Taxonomy Tagging with Id Berita
+                       $create_tagging = TaxonomyTagging::create($param_insert_tagging);
+                       $lastId_tagging = $create_tagging->id;
+                   }
+               }
+               // Jika Tagging Sudah Ada
+               if($cek_tags){
+                   $param_ins_tagging= [
+                       'id_tag' => $cek_tags->id_tag,
                        'id_berita' => $lastId,
                      ];
                      // Create Taxonomy Tagging with Id Berita
-                   $create_tagging = TaxonomyTagging::create($param_insert_tagging);
-                   $lastId_tagging = $create_tagging->id;
+                   $create_tagging = TaxonomyTagging::create($param_ins_tagging);
                }
            }
-           // Jika Tagging Sudah Ada
-           if($cek_tags){
-               $param_ins_tagging= [
-                   'id_tag' => $cek_tags->id_tag,
-                   'id_berita' => $lastId,
-                 ];
-                 // Create Taxonomy Tagging with Id Berita
-               $create_tagging = TaxonomyTagging::create($param_ins_tagging);
-           }
-       }
-
+        }
+       
    
         if($create) {
         

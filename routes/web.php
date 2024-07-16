@@ -131,6 +131,7 @@ Route::middleware('auth')->group(function(){
     Route::post('/konten/berita/create', [AdminBeritaController::class, 'store'])->name('berita.store');
     Route::post('/konten/berita/update', [AdminBeritaController::class, 'updateStore'])->name('berita.editstore');
     Route::post('/konten/berita/list_terbaru', [AdminBeritaController::class, 'list_terbaru'])->name('berita.list_terbaru');
+    Route::post('/konten/berita/list_terbaik', [AdminBeritaController::class, 'list_terbaik'])->name('berita.list_terbaik');
     //delete data
     Route::get('/konten/berita/delete', [AdminBeritaController::class, 'destroyBerita'])->name('berita.destroy');
     Route::post('/konten/berita/trashed', [AdminBeritaController::class, 'TrashBerita'])->name('berita.trashed');

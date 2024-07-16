@@ -99,6 +99,19 @@ class BeritaController extends Controller
         return BeritaResource::collection($News->getTerbaru($id, $limit))->additional($section);
     }
 
+    public function BeritaTerbaik(News $News){
+       
+        $limit = request('limit') ?? config('jp.api_paginate');
+        $limit = $limit >  config('jp.maxlimit') ? config('jp.maxlimit') : $limit;
+
+        $section =[
+            'section' => [
+                "title" => "Berita Terbaik ",
+                "link" =>  config('jp.path_url_be')."api/news/terbaik/"
+            ]];
+        return BeritaResource::collection($News->getTerbaik($limit))->additional($section);
+    }
+
     public function beritaPilihan($id, News $News){
         $limit = request('limit') ?? config('jp.api_paginate');
         $limit = $limit >  config('jp.maxlimit') ? config('jp.maxlimit') : $limit;

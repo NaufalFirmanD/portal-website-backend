@@ -7,6 +7,7 @@ use App\Models\Pengguna;
 use App\Models\TbBerita;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 use Rappasoft\LaravelLivewireTables\DataTableComponent;
 use Rappasoft\LaravelLivewireTables\Views\Column;
@@ -137,9 +138,15 @@ class BeritaTable extends DataTableComponent
                 ->searchable()
                 ->sortable()
                 ->hideIf(true),
+            Column::make("berita Tervaik", "is_berita_terbaik")
+                ->searchable()
+                ->sortable()
+                ->hideIf(true),
             Column::make("date_publish", "date_publish_berita")
                ->hideIf(true),
             Column::make("id_pengguna", "id_pengguna")
+               ->hideIf(true),
+            Column::make("berita_terbaik", "id_pengguna")
                ->hideIf(true),
             Column::make("status_berita", "status_berita")
                ->hideIf(true),
@@ -180,7 +187,7 @@ class BeritaTable extends DataTableComponent
                     })
                  ->html(),
 
-            Column::make("Status",  "is_berita_terbaru1")                
+            Column::make("Status")                
                 ->searchable()
                 ->sortable()
                 ->label(function($row) {
@@ -215,6 +222,21 @@ class BeritaTable extends DataTableComponent
                 return $terbaru;
             })
             ->html(),
+
+            Column::make("Terbaik")                
+            ->label(function($row) {
+                // return Auth::user()->getRoleNames()[0];
+                // return $cekdata = Auth::user()->getRoleNames()[0] == 'admin' ? true : false;
+                if($row->is_berita_terbaik=='1'){
+                    $terbaru = '<span class="badge bg-warning" id="terbaik_berita" data-val="1" data-id="'.$row->id_berita.'"><span class="mdi mdi-star"></span></span>';
+                }elseif($row->is_berita_terbaik=='0'){
+                    $terbaru = '<span class="badge bg-secondary"  id="terbaik_berita" data-val="0" data-id="'.$row->id_berita.'"><span class="mdi mdi-star"></span></span>';
+                }
+                return $terbaru;
+            })
+            ->html()
+            ->hideIf(Auth::user()->getRoleNames()[0] != 'admin'),
+
             Column::make("Hit", "hit")                
                 ->searchable()
                 ->sortable(),
@@ -235,13 +257,12 @@ class BeritaTable extends DataTableComponent
                  
                     echo  Carbon::parse($date_perubahan_berita)->format('j F y H:i:s');
                    })
-                   ->html(),
+                   ->html()
+                   ->hideIf(true),
             Column::make("Action")
                    ->label(function($row) {
-                           
                     $edit = '';
                     $delete = '';
-                      
                     if(filled(auth()->user()->getPermissionsViaRoles()->where('name', 'update berita')))
                             {$edit = '<a href="'.route('berita.update','id='.$row->id_berita.'').'" target="_blank" class="btn btn-xs btn-secondary mb-1"><i class="mdi mdi-pencil mdi-12px"></i></a>';
                             }; 
@@ -284,8 +305,9 @@ class BeritaTable extends DataTableComponent
                 ])
                 ->options([
                     '' => 'All',
-                    'Publish' => 'Publish',
                     'Terbaru' => 'Terbaru',
+                    'Terbaik' => 'Terbaik',
+                    'Publish' => 'Publish',
                     'Schedule' => 'Schedule',
                     'Draft' => 'Draft',
                     'Trash' => 'Trash',
@@ -302,6 +324,9 @@ class BeritaTable extends DataTableComponent
                     }
                     elseif ($value === 'Terbaru') {
                         $builder->where('is_berita_terbaru', '1')->where('status_berita', 'Publish');
+                    }
+                    elseif ($value === 'Terbaik') {
+                        $builder->where('is_berita_terbaik', '1')->where('status_berita', 'Publish');
                     }
                 }),
            

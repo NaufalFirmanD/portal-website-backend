@@ -47,6 +47,23 @@ class News
         );
     }
 
+    public function getTerbaik($limit)
+    {   
+        cache()->flush();
+        return  cache()->lock("get_BeritaTerbaik", 10)->get(
+            fn () => cache()->remember('BeritaTerbaik', now()->addMinutes(1), function () use ($limit) {
+                   return Berita::latest('is_berita_terbaik')
+                    ->with(['pengguna.biro'])
+                    ->latest('date_publish_berita') 
+                    ->where('status_berita', 'Publish')
+                    ->where('is_berita_terbaik', 1)
+                    ->with('pengguna')
+                    ->paginate($limit);
+             
+            })
+        );
+    }
+
     public function getPilihan($id, $limit)
     {
         // cache()->flush();

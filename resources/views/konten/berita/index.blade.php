@@ -97,27 +97,43 @@
               terbaruBerita(id);
      });
 
+     $(document).on('click', '#terbaik_berita', function () {
+              var id = $(this).data('id');
+              terbaikBerita(id);
+     });
+
      
      function terbaruBerita(id){
-                $.ajax({  
-                url:`{{ route("berita.list_terbaru") }}`,
-                method:'POST',  
-                headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
-                data: {'id' : id },  
-                dataType : "JSON",  
-                    success:function(data)  
-                    {  
-                   
-                    if (data.status == "success") {  
-                        Swal.fire('Saved!',  data.message + ' !','success');  
-                        Livewire.emit('refreshDatatable');
-                        } 
-                            else{
-                        Swal.fire('Changes are not saved', '', 'info');
-                        }
-                    }
-                });  
-              }
+        $.ajax({  
+            url:`{{ route("berita.list_terbaru") }}`,
+            method:'POST',  
+            headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
+            data: {'id' : id },  
+            dataType : "JSON",  
+                success:function(data){  
+                if (data.status == "success") {  
+                    Swal.fire('Success!',  data.message + ' !','success');  
+                    Livewire.emit('refreshDatatable');} 
+                    else{ Swal.fire('Changes are not saved', '', 'info');}
+                }
+        });  
+      }
+
+      function terbaikBerita(id){
+        $.ajax({  
+            url:`{{ route("berita.list_terbaik") }}`,
+            method:'POST',  
+            headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
+            data: {'id' : id },  
+            dataType : "JSON",  
+                success:function(data){  
+                if (data.status == "success") {  
+                    Swal.fire('Success!',  data.message + ' !','success');  
+                    Livewire.emit('refreshDatatable');} 
+                    else{ Swal.fire('Changes are not saved', '', 'info');}
+                }
+        });  
+      }
 
     $(document).on('click', '#trash_berita', function () {
               var id = $(this).data('id');

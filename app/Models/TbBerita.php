@@ -27,14 +27,6 @@ class TbBerita extends Model
 
         return $path_server;
 
-       /*  $filepath = public_path('assets/upload-gambar/').$img;
-        if (file_exists($filepath) && $img!='') {
-             $file_path = public_path('assets/upload-gambar/').$img;
-            $filepath_img = url('assets/upload-gambar/'.$img);   
-        } else {
-            $filepath_img = 'https://www.portaljtv.com/images/broken.webp';    
-        }
-        return $filepath_img; */
     }
 
     public function tags(): BelongsToMany
@@ -42,7 +34,6 @@ class TbBerita extends Model
         return $this->belongsToMany(Tag::class);
     }
 
-  
 
     protected $primaryKey = 'id_berita';
 

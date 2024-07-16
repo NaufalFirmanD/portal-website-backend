@@ -48,6 +48,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
         Route::get('pilihan/{id}', 'beritaPilihan');
         Route::get('populer/{id}', 'beritaPopuler');
         Route::get('breaking/{id}', 'beritaBreaking');
+        Route::get('terbaik', 'beritaTerbaik');
         Route::get('detail/{id}', 'detailBerita');
 
         Route::get('kategori/{id}', 'kategori');

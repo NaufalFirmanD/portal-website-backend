@@ -47,19 +47,6 @@ class AdminBeritaController extends Controller
     //
     public function index()
     {
-    
-          $user  =  Auth::user();
-              /*   $user_id =  Auth::user()->id;
-                $pengguna = User::find($user_id)->pengguna;
-                $biro = User::find($user_id)->pengguna->biro;
-                $databerita = Berita::paginate(50);
-                $databiro = $biro->berita;           */ 
-                
-                // return $items = $this->paginate($databiro);
-                
-                // return $databerita;
-
-                    //   $getdata->pengguna();
         return view('konten.berita.index');
     }
 
@@ -245,12 +232,11 @@ class AdminBeritaController extends Controller
         $data = array();
         $data = [   
                 'pengguna_data' => $pengguna_data,
-                'list_pengguna' => $dataPengguna,
                 'kategori_list' => $kategori_list,
                 'status_form'   => 'create_form',
                 'id_pengguna'   => $id_pengguna,
                 'list_editor'   => $dataEditor, 
-                
+                'list_pengguna' => $dataPengguna,
         ];
       return view('konten.berita.create', $data);
     }
@@ -379,11 +365,9 @@ class AdminBeritaController extends Controller
             'rangkuman_berita' => $request->rangkuman_berita,
             'status_berita'             => $request->status_berita,
             'date_publish_berita'       => $request->date_publish_berita,
-            // 'expired_berita'            => $request->expired_berita,
             'date_perubahan_berita'     => now(),
             'jam_publish_berita'        => date('H:i', strtotime($request->date_publish_berita)),
             'id_kategori'               => $request->id_kategori,
-            // 'id_subkategori_berita'     => $request->id_subkategori_berita,
             'pengunjung_berita'         => '-',
             'tipe_berita'               => '-',
             'gambar_depan_berita'       => $request->addimage_berita,
@@ -458,9 +442,7 @@ class AdminBeritaController extends Controller
            }
         }
        
-   
         if($create) {
-        
             $result['lastId'] = $lastId;
             $result['status'] = "success";
             $result['message'] = "Post Created successfully!";
@@ -915,6 +897,37 @@ class AdminBeritaController extends Controller
             }else if($updated &&  $value==0) {
                 $result['status'] = "success";
                 $result['message'] = "Berhasil Non Aktif berita terbaru!";
+    
+            }else{
+                $result['status'] = "failed";
+                $result['message'] = "data gagal!";
+            }
+            return response()->json($result);
+      }  
+
+
+      public function list_terbaik(Request $request)
+        {
+            $Now = new DateTime('now', new DateTimeZone('Asia/Jakarta'));
+            $id_berita = $request->id;
+
+            $value = 0;
+            $databerita =  TbBerita::where('id_berita',  $id_berita)->firstOrFail();
+            $val_terbaik=  $databerita->is_berita_terbaik;
+            $value = $val_terbaik == 1 ? 0 : 1;
+
+            $dataupdate['date_perubahan_berita'] = $Now->format('Y-m-d H:i:s');
+            $dataupdate['is_berita_terbaik'] = $value;
+
+            $updated =  TbBerita::where('id_berita',  $id_berita)->update($dataupdate);
+            // return $value;
+            if($updated &&  $value==1) {
+                $result['status'] = "success";
+                $result['message'] = "Berita Terbaik Berhasil di pilih!";
+    
+            }else if($updated &&  $value==0) {
+                $result['status'] = "success";
+                $result['message'] = "Berhasil Non Aktif Berita Terbaik!";
     
             }else{
                 $result['status'] = "failed";

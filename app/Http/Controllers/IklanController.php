@@ -46,7 +46,6 @@ class IklanController extends Controller
         $dataupdate['status_iklan'] = $value;
 
         $updated =  Iklan::where('id_iklan',  $request->id)->update($dataupdate);
-        // return $value;
         if($updated &&  $value==1) {
             $result['status'] = "success";
             $result['message'] = "Berhasil Aktifkan Iklan!";
@@ -125,15 +124,13 @@ class IklanController extends Controller
            
         if($updated) {
             $result['status'] = "success";
-            $result['message'] = "Post Updated successfully!";
+            $result['message'] = "Iklan Updated successfully!";
             return response()->json($result);
-            // return redirect()->route('edit.berita', ['id' => $lastId]);
         }else{
             $result['status'] = "failed";
-            $result['message'] = "Post Updated Failed!";
+            $result['message'] = "Iklan Updated Failed!";
        
             return response()->json($result);
-            // return abort(500);
         }
        
     }
@@ -207,19 +204,6 @@ class IklanController extends Controller
              $data['success'] = 0;
              $data['message'] = 'Failed to load images!';
          }
-
-        /*  foreach ( $files as $file ) {
-             if ($file !='.' && $file !='..' && in_array($file,$tableImages)) {       
-                 $obj['name'] = $file;
-                 $file_path = public_path('assets/upload-gambar/').$file;
-                 $obj['size'] = filesize($file_path);          
-                 $obj['path'] = url('public/assets/upload-gambar/'.$file);
-                 $data[] = $obj;
-                 dd($obj);
-             }
-           
-         } */
-         // dd($data);
          return response()->json($data);
      }
 

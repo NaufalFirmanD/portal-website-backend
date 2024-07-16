@@ -173,7 +173,6 @@
                   
                    <div class="d-none">
                        <canvas id="demo"></canvas>
-                        <img id="watermark" alt="" crossOrigin="Anonymous" src="{{ asset('') }}assets/admin/upload_logo/jtv1-01.png">
                         <input type="text" id="hasildemo"> 
                         <img id="imgdemo" alt="">
                     </div>
@@ -379,48 +378,7 @@
 
       <script>
 
-         // (B) IMAGE + WATERMARK + CANVAS
-         function watermark_image(src, wtmk){
-        // (B) IMAGE + WATERMARK + CANVAS
-            var img = new Image(),
-                watermark = new Image(),
-                loaded = 0,
-                canvas = document.getElementById("demo"),
-                ctx = canvas.getContext("2d");
-                img.crossOrigin = "Anonymous";
-            
-                // (C) ADD WATERMARK (WHEN IMAGES ARE FULLY LOADED)
-                function mark () { 
-                    var h;
-                    loaded++; 
-                    if (loaded==2) {
-                        // (C1) SET IMAGE
-                        canvas.width = img.naturalWidth;
-                        canvas.height = img.naturalHeight;
-                        ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight);
-                        
-                        // (C2) ADD WATERMARK
-                        ctx.drawImage(watermark, 1000, 20, 226, 38);
-
-                        h = canvas.toDataURL('image/jpeg', 1.0);
-                        $('#hasildemo').val(h);
-                        // console.log('canvas baru', h);
-                        // (C3) DOWNLOAD (IF YOU WANT)
-                    /*  let anchor = document.createElement("a");
-                        anchor.href = canvas.toDataURL("image/jpeg");
-                        anchor.download = "demoB.jpeg";
-                        anchor.click();
-                        anchor.remove(); */
-                    }
-                    return h;
-                }
-            // (D) GO
-            img.onload = mark;
-            watermark.onload = mark;
-            img.src = src;
-            watermark.src = wtmk;
-            hasil = mark;
-        }
+       
           $(document).on('click', '#updateIklan', function () {
               save_edit_iklan();
           });
@@ -487,11 +445,7 @@
                 disabled.attr("disabled", "disabled");
                 return serialized;
             };
-
-            src = "https://i.pinimg.com/550x/97/bf/27/97bf27becd0df4ff387b882572925416.jpg";
-            wtmk = "https://www.freepnglogos.com/uploads/avengers-png-logo/avengers-logo-vector-png-logo-18.png";
-            // watermark_image(src, wtmk);
-          
+         
         });
 
         function tampil_gambar_iklan_edit()
@@ -783,26 +737,16 @@
 
             // listen to thumbnail event
             myDropzone.on('thumbnail', function (file) {
-                // console.log(file);
-               
-                // ignore files which were already cropped and re-rendered
-                // to prevent infinite loop
                 if (file.cropped) {
                     return;
                 }
                 if (file.width < 200) {
-                    // validate width to prevent too small files to be uploaded
-                    // .. add some error message here
                     return;
                 }
-                // cache filename to re-assign it to cropped file
-                var cachedFilename = file.name;
-                // remove not cropped file from dropzone (we will replace it later)
+                 var cachedFilename = file.name;
                 myDropzone.removeFile(file);
 
-                // dynamically create modals to allow multiple files processing
                 var $cropperModal = $(modalTemplate);
-                // 'Crop and Upload' button in a modal
                 var $uploadCrop = $cropperModal.find('.crop-upload');
 
                 var $img = $('<img id="img"/>');
@@ -819,31 +763,20 @@
 
                 // $cropperModal.modal('show');
                 $cropperModal.modal('show').on("shown.bs.modal", function () {
-            
                     $no = ++c;
-
                     var hgth = parseInt($('#height_img').val());
                     var wdth = parseInt($('#width_img').val());
-                    // alert(hgth + '-' + wdth);
-                    
-                    // alert(++c);
+                  
                     // initialize cropper for uploaded image
                     var $image = $('#img');
                     $image.cropper({
-                        // aspectRatio: 16 / 9, 
-                        /* guides : true,
-                        center: true, */
-                        // autoCropArea: 1,
                         viewMode:1,
                         movable: false,
-                        // cropBoxResizable: true,
                         cropBoxResizable: false,
-                        data:{ //define cropbox size
+                        data:{ 
                             height: hgth,
-                          width:wdth,
-                         
+                            width:wdth,
                         },
-                         
                         rotatable: true,
                         minContainerWidth: 850
                         
@@ -875,37 +808,19 @@
                 
                 // listener for 'Crop and Upload' button in modal
                 $uploadCrop.on('click', function() {
-                    // get cropped image data
-                    var hasil = $img.cropper('getCroppedCanvas');
-                    var blob = hasil.toDataURL("image/jpeg");
-                    // transform it to Blob object
-                    // var newFile = dataURItoBlob(blob);
-                    // set 'cropped to true' (so that we don't get to that listener again)
-
-                    var wtmk = document.getElementById("watermark").src;
-                    // console.log(src, wtmk);
-                    watermark_image(blob, wtmk); 
-                    setTimeout(() => {
-                        var hasildemo = $('#hasildemo').val();
-                        $('#imgdemo').attr('src' ,hasildemo);
-                        // console.log('hasildemo', hasildemo);
-                        var newFile = dataURItoBlob(hasildemo);
-                        // newFile = $('#imgdemo');
+                        // get cropped image data
+                        var blob = $img.cropper('getCroppedCanvas').toDataURL("image/jpeg");
+                        var newFile = dataURItoBlob(blob);
                         newFile.cropped = true;
                         // assign original filename
                         newFile.name = cachedFilename;
-
                         // add cropped file to dropzone
                         myDropzone.addFile(newFile);
                         // upload cropped file with dropzone
                         myDropzone.processQueue();
-                        
                         $cropperModal.modal('hide');
                         $('.modal').find('.image-container').html('');
-                    }, 1000);
-                    
                 });
-
             });
         
             $(document).on('hidden.bs.modal','.modal_upload', function () {

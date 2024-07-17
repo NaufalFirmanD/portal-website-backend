@@ -88,10 +88,16 @@ Route::middleware('auth')->group(function(){
     Route::get('nestableCMS',[NavigationController::class, 'nestableCMS'])->name('nestableCMS'); //index
     Route::post('reorder/nav', [NavigationController::class, 'reorderNav'])->name('reorderNav'); //re-order
     Route::post('getLastSeq', [NavigationController::class, 'getLastSeq'])->name('getLastSeq'); //get no urut
+    Route::post('getParentMenu', [NavigationController::class, 'getParentMenu'])->name('getParentMenu'); //get no urut
     Route::post('navigasi/store', [NavigationController::class, 'navigasiStore'])->name('navigasi.store'); //re-order
     Route::post('navigasi/storeUpdate', [NavigationController::class, 'navigasiStoreUpdate'])->name('navigasi.storeUpdate'); //re-order
     Route::post('getEditNav', [NavigationController::class, 'getEditNav'])->name('getEditNav'); //get edit nav
     Route::post('deleteNav', [NavigationController::class, 'deleteNav'])->name('deleteNav'); //delete
+
+    //REPORT
+    Route::get('/report/berita',[AdminBeritaController::class, 'reportBerita'])->name('reportBerita'); //index
+    Route::post('getBiro',[AdminBeritaController::class, 'getBiro'])->name('getBiro'); //index
+    Route::post('getReportNews',[AdminBeritaController::class, 'getReportNews'])->name('getReportNews'); //index
 
     //
     Route::post('menustop/reorder', [MenuController::class, 'postIndex']); //re-order

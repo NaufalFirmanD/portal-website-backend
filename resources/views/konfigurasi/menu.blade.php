@@ -442,25 +442,14 @@
 @endsection
 
 @push('js')
-
-{{-- <script src="{{ url('https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.4/jquery.min.js')}}"></script>
-<script src="{{ url('https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.2.3/js/bootstrap.min.js')}}"></script>
- --}}
-{{--  <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/nestable2/1.6.0/jquery.nestable.min.css"> --}}
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
 <script src="{{ url('assets/vendor/libs/sortablejs/sortable.js')}}"></script>
 <script src="{{ asset('') }}assets/vendor/libs/select2/select2.js"></script>
-{{-- <script src="//cdnjs.cloudflare.com/ajax/libs/nestable2/1.6.0/jquery.nestable.min.js"></script> --}}
-
 <script src="{{asset('assets/vendor/libs/Nestable2-master/jquery.nestable.js')}}"></script>
 <script src="{{asset('assets/vendor/libs/Nestable2-master/dist/sortable-nestable.js')}}"></script>
 
-
-
 <script>
   $(document).ready(function(){
-    /*   $('.dd-expand').hide();
-      $('.dd-collapse').on(); */
   var moveEl={from:"",to:""};
   var hovering="";
   var PreventOnloadSave=0;
@@ -502,14 +491,6 @@
           rootOrder[index] = $(elem).attr('data-id');
           });
       }
-
-   
-
-  /*         console.log('order', JSON.stringify(order));
-          console.log('rootOrder', JSON.stringify(rootOrder));
-          console.log('id', currentItem);
-          console.log('parent_id', itemParent);
-  */
       let serial = $('.dd').nestable('serialize');
       var datastring = JSON.stringify(serial);
       let asNestedSet = $('.dd').nestable('asNestedSet');
@@ -533,11 +514,6 @@
               })
               .fail(function() {  })
               .always(function() {  });
-              
-      // console.log('dragEnd', event, item, source, destination, position);
-
-
-
   })
 
   updateOutput($('#nestable').data('output', $('#Menu-output')));
@@ -555,9 +531,6 @@
 
   $('#nestable3').nestable();
   //--------------------------------------------------
-
- 
-
   $(".dd").on("mouseover",function(){
       // console.log("mouseover1");
       hovering = $(this).attr("id");
@@ -574,9 +547,6 @@
               
               draggedID = $("body").find(".dd-dragel").find(".dd-item").attr("data-id");
               console.log("draggging ID: "+draggedID);
-              
-              //console.log( $("body").find(".dd-dragel").html() );
-              //console.log( $("body").find(".dd-dragel").find(".dd-item").length );
               if( $("body").find(".dd-dragel").find(".dd-item").length>1){
                   console.log("Dragged element is red... No can do since maxDepth is 1.");
                   $("body").find(".dd-dragel").css("background-color","red");
@@ -595,19 +565,7 @@
   }); 
 });
 
-// --------------------- Show / Hide buttons for comments
- /*  $(document).ready(function(){
-      $(".comment_toggle").on("mouseup",function(){
-          $(this).parent().next("div").toggle();
-          if( $(this).val() == "Hide" ){
-              $(this).val("Show");
-          }else{
-              $(this).val("Hide")
-          }
-      });
-  }); */
-  
-
+// --------------------- 
 const selectPicker = $('.selectpicker'),
     select2 = $('.select2'),
     select2Icons = $('.select2-icons');
@@ -627,16 +585,6 @@ const selectPicker = $('.selectpicker'),
       });
     }
 
-
-/* 
-const completedTasks = document.getElementById('completed-tasks');
-
-
-Sortable.create(completedTasks, {
-  animation: 150,
-  group: 'taskList'
-});
- */
 
     $('#add-categories').click(function(){
       var menuid = <?=$desiredMenu->id?>;
@@ -681,27 +629,9 @@ Sortable.create(completedTasks, {
   Sortable.create(menuitems_id, {
     animation: 150,
     group: 'serialization',
-    /* onMove: function ($item, container, _super) {
-          var data = group.sortable("serialize").get();	    
-        
-          var jsonString = JSON.stringify(data, null, ' ');
-          alert(data);
-          $('#serialize_output').text(jsonString);
-              _super($item, container);
-        } */
   });
 
-  /*   var group = $("#menuitems").Sortable({
-      group: 'serialization',
-      onDrop: function ($item, container, _super) {
-        var data = group.sortable("serialize").get();	    
-        var jsonString = JSON.stringify(data, null, ' ');
-        $('#serialize_output').text(jsonString);
-            _super($item, container);
-      }
-    }); */
-
-    $('#saveMenu').click(function(){
+  $('#saveMenu').click(function(){
       var menuid = <?=$desiredMenu->id?>;
       var location = $('input[name="location"]:checked').val();
       var newText = $("#serialize_output").text();
@@ -743,7 +673,6 @@ Sortable.create(completedTasks, {
         }
     }
 });
-
 
 
 </script>

@@ -242,12 +242,8 @@
                         </p>
 
                           <div class="dd nestable-with-handle" id="nestable">
-                          
-                              {{-- {!! $navigations !!} --}}
                           </div>
 
-                        
-                    
                           <textarea id="Menu-output" class="form-control" hidden></textarea>
                       </div>
                       <div class="col-md-4">
@@ -275,21 +271,12 @@
                             
                                         <form id="form_navigasi" action="" autocomplete="off">
 
+                                            
                                             <div class="form-floating form-floating-outline mb-3 mt-3">
                                                 <select class="select2 form-select" 
-                                                    id="main_menu" name="main_menu">
-                                                    <option value="">-- Main Menu --</option>                                                  
-                                                    @foreach ($mainmenu as $data)
-                                                    <option value="{{$data->id}}"
-                                                        {{-- @if ($status_form === "edit_form")
-                                                            {{ $data->id_navbar == $item->id_menu_berita ? 'selected' : '' }}
-                                                        @endif --}}
-                                                        >
-                                                        {{$data->name}}
-                                                    </option>
-                                                    @endforeach
+                                                    id="select_main_menu" name="main_menu">                                                
                                                 </select>
-                                                <label for="main_menu">Main Menu</label>
+                                                <label for="select_main_menu">Main Menu</label>
                                             </div>
 
                                             <div class="form-floating form-floating-outline mb-3 mt-3">
@@ -447,7 +434,7 @@
             $("#title_form").text("Create");
         }
 
-        $(document).on('change', '#main_menu', function () {
+        $(document).on('change', '#select_main_menu', function () {
             var id = $(".select2 option:selected").val();
             var status_form = $('#status_nav').val();
                 if(status_form==''){
@@ -475,8 +462,8 @@
                             $('#nav_url').val(data.hasil.url);
                             $('#nav_short').val(data.hasil.short);
                             $('#status_nav').val('edit');
-                            $('#main_menu').val(data.hasil.main_menu);
-                            $('#main_menu').trigger('change');
+                            $('#select_main_menu').val(data.hasil.main_menu);
+                            $('#select_main_menu').trigger('change');
                         } 
                            
                     }
@@ -574,6 +561,7 @@
                             else{
                         Swal.fire('Changes are not saved', '', 'info');
                         }
+                        fetchmainmenu();
                     }
                 });  
             }
@@ -598,6 +586,7 @@
                             else{
                         Swal.fire('Changes are not saved', '', 'info');
                         }
+                        fetchmainmenu();
                     }
                 });  
             }
@@ -624,9 +613,6 @@
                });  
            }
 
-
-      /*   $('.dd-expand').hide();
-        $('.dd-collapse').on(); */
     var moveEl={from:"",to:""};
     var hovering="";
     var PreventOnloadSave=0;
@@ -670,13 +656,7 @@
             $("li[data-id='"+currentItem +"']").parent().children().each(function(index,elem) {
                 rootOrder[index] = $(elem).attr('data-id');
              });
-
-            /* $("#nestable > ol > li").each(function(index,elem) {
-            rootOrder[index] = $(elem).attr('data-id');
-            }); */
-        }
-
-     
+        }   
 
             console.log('order', JSON.stringify(order));
             console.log('rootOrder', JSON.stringify(rootOrder));
@@ -768,7 +748,27 @@
     }); 
 });
 
-    
+$('#newModal').on('show.bs.modal', function () {
+    fetchmainmenu();
+        }); 
+    function fetchmainmenu() {
+        $.ajax({
+                url: "{{url('getParentMenu')}}",
+                type: "POST",
+                data: {
+                    _token: '{{csrf_token()}}'
+                },
+                dataType: 'json',
+                success: function (res) {
+                    $('#select_main_menu').html('<option value="">-- Pilih Main Menu --</option>');
+                    
+                            $.each(res.main_menu, function (key, value) {
+                            $("#select_main_menu").append('<option value="' + value
+                                .id + '">' + value.name + '</option>');
+                            });
+                }
+            });
+    }
 </script>
 
 @endpush

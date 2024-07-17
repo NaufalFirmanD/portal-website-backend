@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\BeritaResource;
 use App\Models\Berita;
+use App\Models\Biro;
 use App\Models\Gallery;
 use App\Models\HitCounter;
 use App\Models\NewKategori;
@@ -48,6 +49,25 @@ class AdminBeritaController extends Controller
     public function index()
     {
         return view('konten.berita.index');
+    }
+
+
+    public function reportBerita(){
+        return view('report.berita.index');
+    }
+
+    public function getBiro(){
+        $list_biro  = Biro::orderBy('id', 'asc')->get();
+  
+        $result = [];
+        if($list_biro) {
+            $result['status'] = "success";
+            $result['list_biro'] = $list_biro;
+        }else{
+            $result['status'] = "error";
+           
+        }
+        return response()->json($result);
     }
 
     public function getImages_gallery(Request $request)

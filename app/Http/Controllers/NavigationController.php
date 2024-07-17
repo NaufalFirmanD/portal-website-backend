@@ -31,10 +31,8 @@ class NavigationController extends Controller
       $navigation = $navigation->getHTMLNav($navigations);
       $data = array();
       $data = [   
-            //   'navigations' => $navigation,
               'mainmenu' => $mainmenu,
       ];
-// return $data;
       return view('konfigurasi.navigation',  $data);
     }
 
@@ -78,8 +76,12 @@ class NavigationController extends Controller
 
         $maxValue  = Navigation::where('main_menu', $getid)
         ->orderBy('short', 'desc')->first();
-
-        $newSeq =$maxValue->short + 1;
+        if($maxValue) {
+            $newSeq =$maxValue->short + 1;
+        }else{
+            $newSeq = 1;
+        } 
+        
         $data = array();
         $data = [   
                 'status'    => 'success',
@@ -91,6 +93,20 @@ class NavigationController extends Controller
 
     }
 
+    public function getParentMenu(){
+        $main_menu  = Navigation::where('main_menu', null)
+        ->orderBy('short', 'asc')->get();
+  
+        $result = [];
+        if($main_menu) {
+            $result['status'] = "success";
+            $result['main_menu'] = $main_menu;
+        }else{
+            $result['status'] = "error";
+           
+        }
+        return response()->json($result);
+    }
 
     public function getEditNav(Request $request){
         $getid = $request->id;

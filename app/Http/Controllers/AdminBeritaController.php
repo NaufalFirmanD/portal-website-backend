@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\DataTables\ReportBeritaDataTable;
 use App\Http\Resources\BeritaResource;
 use App\Models\Berita;
 use App\Models\Biro;
@@ -27,7 +28,9 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use PhpParser\Node\Stmt\Return_;
+use Yajra\DataTables\Facades\DataTables;
 
 class AdminBeritaController extends Controller
 {
@@ -54,6 +57,50 @@ class AdminBeritaController extends Controller
 
     public function reportBerita(){
         return view('report.berita.index');
+    }
+
+    public function getReportNews(Request $request, ReportBeritaDataTable $dataTable){
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
+        $filter_by = $request->input('filter_by');
+
+        if($filter_by == 'author'){
+            $berita =  Berita::from('tb_berita as a')
+            ->select('b.nama_pengguna', 'd.nama_biro', DB::raw('count(a.id_berita) as total'))
+            ->Join('tb_pengguna as b', 'a.id_author', '=', 'b.id_pengguna')
+            ->Join('users as c', 'b.id_user', '=', 'c.id')
+            ->Join('tb_biro as d', 'b.id_biro', '=', 'd.id')
+            ->whereBetween('date_publish_berita', [$startDate, $endDate])
+            ->groupBy('a.id_author')
+            ->orderBy('d.nama_biro', 'DESC')
+            ->orderBy('b.nama_pengguna', 'ASC')
+            ->get();
+        }else{
+            $berita =  Berita::from('tb_berita as a')
+            ->select('b.nama_pengguna', 'd.nama_biro', DB::raw('count(a.id_berita) as total'))
+            ->Join('tb_pengguna as b', 'a.editor_berita', '=', 'b.id_pengguna')
+            ->Join('users as c', 'b.id_user', '=', 'c.id')
+            ->Join('tb_biro as d', 'b.id_biro', '=', 'd.id')
+            ->whereBetween('date_publish_berita', [$startDate, $endDate])
+            ->where('a.editor_berita', '!=', null)
+            ->groupBy('a.editor_berita')
+            ->orderBy('d.nama_biro', 'DESC')
+            ->orderBy('b.nama_pengguna', 'ASC')
+            ->get();
+
+        }
+        
+
+        $result = [];
+        if($berita) {
+            $result['status'] = "success";
+            $result['report'] = $berita;
+        }else{
+            $result['status'] = "error";
+           
+        }
+        return response()->json($result);
+
     }
 
     public function getBiro(){

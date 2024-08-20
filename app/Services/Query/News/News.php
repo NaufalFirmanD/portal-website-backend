@@ -11,8 +11,8 @@ class News
 {
     public function getHeadline($id, $limit)
     {
-        return  cache()->lock("get_BeritaHeadline".$id, 10)->get(
-            fn () => cache()->remember('BeritaHeadline'.$id, now()->addMinutes(5), function () use ($id, $limit) {
+        return  cache()->lock("get_BeritaHeadline".$id.now(), 10)->get(
+            fn () => cache()->remember('BeritaHeadline'.$id.now(), now()->addMinutes(5), function () use ($id, $limit) {
                 $getbiro = Biro::where('seo', $id)->first();
                 $penggunas = $getbiro->penggunaz->pluck('id_pengguna');
 
@@ -31,8 +31,8 @@ class News
     public function getTerbaru($id, $limit)
     {   
         // cache()->flush();
-        return  cache()->lock("get_BeritaTerbaru".$id, 10)->get(
-            fn () => cache()->remember('BeritaTerbaru'.$id, now()->addMinutes(1), function () use ($id, $limit) {
+        return  cache()->lock("get_BeritaTerbaru".$id.now(), 10)->get(
+            fn () => cache()->remember('BeritaTerbaru'.$id.now(), now()->addMinutes(1), function () use ($id, $limit) {
                     $getbiro = Biro::where('seo', $id)->first();
                     $penggunas = $getbiro->penggunaz->pluck('id_pengguna');
                    return Berita::latest('is_berita_terbaru')
@@ -50,8 +50,8 @@ class News
     public function getTerbaik($limit)
     {   
         cache()->flush();
-        return  cache()->lock("get_BeritaTerbaik", 10)->get(
-            fn () => cache()->remember('BeritaTerbaik', now()->addMinutes(1), function () use ($limit) {
+        return  cache()->lock("get_BeritaTerbaik".now(), 10)->get(
+            fn () => cache()->remember('BeritaTerbaik'.now(), now()->addMinutes(1), function () use ($limit) {
                    return Berita::latest('is_berita_terbaik')
                     ->with(['pengguna.biro'])
                     ->latest('date_publish_berita') 
@@ -67,8 +67,8 @@ class News
     public function getPilihan($id, $limit)
     {
         // cache()->flush();
-        return  cache()->lock("get_BeritaPilihan".$id, 10)->get(
-            fn () => cache()->remember('BeritaPilihan'.$id, now()->addMinutes(5), function () use ($id, $limit) {
+        return  cache()->lock("get_BeritaPilihan".$id.now(), 10)->get(
+            fn () => cache()->remember('BeritaPilihan'.$id.now(), now()->addMinutes(5), function () use ($id, $limit) {
                     $getbiro = Biro::where('seo', $id)->first();
                     $penggunas = $getbiro->penggunaz->pluck('id_pengguna');
 
@@ -86,8 +86,8 @@ class News
     public function getPopuler($id, $limit)
     {
         //   cache()->flush();
-        return  cache()->lock("get_BeritaPopuler".$id, 10)->get(
-            fn () => cache()->remember('BeritaPopuler'.$id, now()->addMinutes(5), function () use ($id,$limit) {
+        return  cache()->lock("get_BeritaPopuler".$id.now(), 10)->get(
+            fn () => cache()->remember('BeritaPopuler'.$id.now(), now()->addMinutes(5), function () use ($id,$limit) {
                 $getbiro = Biro::where('seo', $id)->first();
                 $penggunas = $getbiro->penggunaz->pluck('id_pengguna');
 
@@ -106,8 +106,8 @@ class News
     public function getBreaking($id, $limit)
     {
         // cache()->flush();
-        return  cache()->lock("get_BeritaBreaking".$id, 10)->get(
-            fn () => cache()->remember('BeritaBreaking'.$id, now()->addMinutes(5), function () use ($id, $limit) {
+        return  cache()->lock("get_BeritaBreaking".$id.now(), 10)->get(
+            fn () => cache()->remember('BeritaBreaking'.$id.now(), now()->addMinutes(5), function () use ($id, $limit) {
                 $getbiro = Biro::where('seo', $id)->first();
                 $penggunas = $getbiro->penggunaz->pluck('id_pengguna');
 
@@ -125,7 +125,7 @@ class News
     public function getDetail($id)
     {
         // cache()->flush();
-        return  cache()->lock("get_BeritaDetail", 10)->get(
+        return  cache()->lock("get_BeritaDetail".$id, 10)->get(
             fn () => cache()->remember('detail'.$id, now()->addMinutes(2), function () use ($id) {
                 return $data_berita = Berita::where('seo_berita', $id)
                     ->where('status_berita', '!=', 'trash')

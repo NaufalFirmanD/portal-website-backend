@@ -18,26 +18,28 @@ use Illuminate\Validation\Rules;
 class PenggunaController extends Controller
 {
     //
-    public function index()  
+    public function index()
     {
         $tb_pengguna = Pengguna::oldest('id_pengguna')
                 ->get();
         $navigation = Navigation::oldest('id')
                 ->get();
-        $biro = Biro::oldest('id')->get();
-        
+
+        // FIX: Changed sorting to 'nama_biro' as confirmed by the database screenshot.
+        $biro = Biro::oldest('nama_biro')->get();
+
                 $user = User::orderBy('id','DESC')->paginate(5);
                 $all_users_with_all_their_roles = User::with('roles')->get();
                 $all_users_with_all_direct_permissions = User::with('permissions')->get();
                 $all_roles_in_database = Role::all()->pluck('name');
                 $all_roles= Role::all();
                 $users_without_any_roles = User::doesntHave('roles')->get();
-        
-        
+
+
                 $all_users_admin = Role::where('name', 'admin')->get();
 
         $data = array();
-        $data = [   
+        $data = [
                 'pengguna'=> $tb_pengguna,
                 'roles'=> $all_roles,
                 'menu'=> $navigation,
@@ -51,30 +53,36 @@ class PenggunaController extends Controller
         $getid = $request->id;
 
         $dataUser  = User::with(['pengguna' => function($query){
-                                 $query->orderBy('id_pengguna', 'asc');
-                         }])->with('roles')
-                         ->findOrFail($getid);
+                                     $query->orderBy('id_pengguna', 'asc');
+                                 }])->with('roles')
+                                 ->findOrFail($getid);
 
-        $img_pengguna = $dataUser->pengguna->gambar_pengguna;
+        // Safely access the relationship
+        $img_pengguna = $dataUser->pengguna->gambar_pengguna ?? null;
 
-        $url_img = config('jp.path_url_be').config('jp.path_img_profile').$img_pengguna;
-        $path = public_path('assets/foto-profil/').$img_pengguna;
-        $local_img = url('assets/foto-profil/'.$img_pengguna);   
+        // Check if img_pengguna is not null before proceeding
+        if ($img_pengguna) {
+            $url_img = config('jp.path_url_be').config('jp.path_img_profile').$img_pengguna;
+            $path = public_path('assets/foto-profil/').$img_pengguna;
+            $local_img = url('assets/foto-profil/'.$img_pengguna);
 
-        $handle = @fopen($url_img, 'r');
-        if(!$handle){
-                if (file_exists($path) && $img_pengguna!='') {
-                        $filepath_img=  $local_img;
-                }else{
-                        $filepath_img= 'https://www.portaljtv.com/images/broken.webp'; 
-                }
-        }else{
-                // return true;
-                $filepath_img =  $url_img;
+            $handle = @fopen($url_img, 'r');
+            if(!$handle){
+                    if (file_exists($path) && $img_pengguna!='') {
+                            $filepath_img=  $local_img;
+                    }else{
+                            $filepath_img= 'https://www.portaljtv.com/images/broken.webp';
+                    }
+            }else{
+                    $filepath_img =  $url_img;
+            }
+        } else {
+            $filepath_img = 'https://www.portaljtv.com/images/broken.webp';
         }
 
+
         $data = array();
-        $data = [   
+        $data = [
                 'status'    => 'success',
                 'messages' => 'berhasil',
                 'hasil' => $dataUser,
@@ -90,14 +98,12 @@ class PenggunaController extends Controller
 
     public function penggunaStore(Request $request){
         $Now = new DateTime('now', new DateTimeZone('Asia/Jakarta'));
-        $data = $request->all(); 
+        $data = $request->all();
 
         $request->validate([
-                'username' => ['required', 'string', 'max:255'],
-                'email' => ['required', 'string', 'email', 'max:255'],
+                'username' => ['required', 'string', 'max:255', 'unique:users,name'],
+                'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
                 'password' => 'required',
-                // 'nama_pengguna' => 'required',
-                // 'gambar_pengguna' => 'required',
         ]);
 
 
@@ -105,11 +111,13 @@ class PenggunaController extends Controller
             'name' => $request->username,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-        ])->assignRole($request->id_role);
+        ]);
+
+        $create->assignRole($request->id_role);
 
 
         $lastId = $create->id;
-  
+
         if($create) {
             $insert_pengguna = [
                 'username' => $request->username,
@@ -122,15 +130,17 @@ class PenggunaController extends Controller
             ];
 
             $create_pengguna = Pengguna::create($insert_pengguna);
-            
-            $path = ('assets/foto-profil/');
-            $saveFile       = new Gallery();
-            $saveFile->original_filename = $request->gambar_pengguna;
-            $saveFile->title = $request->gambar_pengguna;
-            $saveFile->caption = $request->gambar_pengguna;
-            $saveFile->filename = $path .$request->gambar_pengguna;
-            $saveFile->tipe = 'profil';
-            $saveFile->save();
+
+            if($request->gambar_pengguna){
+                $path = ('assets/foto-profil/');
+                $saveFile        = new Gallery();
+                $saveFile->original_filename = $request->gambar_pengguna;
+                $saveFile->title = $request->gambar_pengguna;
+                $saveFile->caption = $request->gambar_pengguna;
+                $saveFile->filename = $path .$request->gambar_pengguna;
+                $saveFile->tipe = 'profil';
+                $saveFile->save();
+            }
 
             $result['lastId'] = $lastId;
             $result['status'] = "success";
@@ -139,7 +149,7 @@ class PenggunaController extends Controller
 
         }else{
             $result['status'] = "failed";
-            $result['message'] = "Video Updated Failed!";
+            $result['message'] = "User Creation Failed!";
             return response()->json($result);
         }
 
@@ -149,11 +159,12 @@ class PenggunaController extends Controller
     //Save update users
     public function penggunaStoreUpdate(Request $request){
         $Now = new DateTime('now', new DateTimeZone('Asia/Jakarta'));
-        $data = $request->all(); 
-      
+        $data = $request->all();
+        $userId = $request->id_user;
+
         $request->validate([
-                'username' => ['required', 'string', 'max:255'],
-                'email' => ['required', 'string', 'email', 'max:255'],
+                'username' => ['required', 'string', 'max:255', 'unique:users,name,'.$userId],
+                'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,'.$userId],
         ]);
 
         $param_update = [
@@ -168,33 +179,31 @@ class PenggunaController extends Controller
                 'seo' => $this->slugify($request->username),
                 'id_biro' =>$request->id_biro,
         ];
-    
-        $update_user = User::findOrFail($request->id_user)->syncRoles($request->id_role)
-        ->update($param_update);
-        
 
-        if($update_user) {
-                $update_user = Pengguna::where('id_user',$request->id_user)
-                ->update($param_update_pengguna);
+        $user = User::findOrFail($userId);
+        $user->syncRoles($request->id_role);
+        $update_user = $user->update($param_update);
 
-                $path = ('assets/foto-profil/');
-                $saveFile       = new Gallery();
-                $saveFile->original_filename = $request->gambar_pengguna;
-                $saveFile->title = $request->gambar_pengguna;
-                $saveFile->caption = $request->gambar_pengguna;
-                $saveFile->filename = $path .$request->gambar_pengguna;
-                $saveFile->tipe = 'profil';
-                $saveFile->save();
+        // Even if user details don't change, we should proceed to update 'pengguna'
+        $update_pengguna = Pengguna::where('id_user', $userId)->update($param_update_pengguna);
 
-            $result['status'] = "success";
-            $result['message'] = "User Updated successfully!";
-            return response()->json($result);
-        }else{
-            $result['status'] = "failed";
-            $result['message'] = "User Updated Failed!";
-            return response()->json($result);
+        if($request->gambar_pengguna) {
+            $path = ('assets/foto-profil/');
+            // Update or create gallery entry
+            Gallery::updateOrCreate(
+                ['original_filename' => $request->gambar_pengguna],
+                [
+                    'title' => $request->gambar_pengguna,
+                    'caption' => $request->gambar_pengguna,
+                    'filename' => $path . $request->gambar_pengguna,
+                    'tipe' => 'profil'
+                ]
+            );
         }
-        return abort(500);
+
+        $result['status'] = "success";
+        $result['message'] = "User Updated successfully!";
+        return response()->json($result);
     }
 
     //non aktif kan users
@@ -204,125 +213,109 @@ class PenggunaController extends Controller
         $getUser = User::findOrFail($id);
         $status = $getUser->is_active;
         $is_active='aktif';
-        
+
         $status == 'aktif' ? $is_active='nonaktif' : $is_active='aktif';
         $param_update = [
                 'is_active' => $is_active,
         ];
 
         $updated = User::findOrFail($id)->update($param_update);
-             
+
         $data = array();
         if($updated){
-                if($is_active=='aktif'){
-                        $data = [ 
-                                'status'    => 'success',
-                                'messages' => 'User Berhasil Active',  
-                                'is_active' => $is_active,  
-                            ];
-                }else if($is_active=='nonaktif'){
-                        $data = [ 
-                                'status'    => 'success',
-                                'messages' => 'User Berhasil Non Active', 
-                                'is_active' => $is_active,   
-                            ];
-                }
-          
+            $message = $is_active == 'aktif' ? 'User Berhasil Diaktifkan' : 'User Berhasil Dinonaktifkan';
+            $data = [
+                'status'    => 'success',
+                'messages' => $message,
+                'is_active' => $is_active,
+            ];
+
         }else{
-            $data = [ 
+            $data = [
                 'status'    => 'error',
-                'messages' => 'gagal',  
+                'messages' => 'gagal',
             ];
         }
         return $data;
-    }  
+    }
 
-      // UPLOAD SINGLE DROPZONE
-      public function dropzoneStore(Request $request)
-      {
-          $Now = new DateTime('now', new DateTimeZone('Asia/Jakarta'));
-          $path = ('assets/foto-profil/');
-          !is_dir($path) &&
-              mkdir($path, 0755, true);
-           $image = $request->file('file');
-        
-          $fileInfo = $image->getClientOriginalName();
-          $filename = pathinfo($fileInfo, PATHINFO_FILENAME);
-          $extension = pathinfo($fileInfo, PATHINFO_EXTENSION);
-          $file_name= $filename.'-'.time().'.'.$extension;
-      
-          $imageName = 'jtv_'.time().'.'.$image->extension();
-          $uploaded =  $image->move(public_path('assets/foto-profil'),$imageName);
- 
-          $image_full_path  = $path. $imageName;
- 
-    
-          if($uploaded)
-          {
-              // $data['image_full_path'] = config('jp.path_url_web').$image_full_path;
-              $data['image_full_path'] = asset('').$image_full_path;
-              $data['image_path'] = $image_full_path;
-              $data['image_name'] = $imageName;
-              $data['status'] = 'success';
-              $data['success'] = $filename;
-              $data['message'] = 'Uploaded Successfully!';
-          }
-          else{
-              $data['status'] = 'error';
-              $data['success'] = $filename;
-              $data['message'] = 'File not uploaded.'; 
-          }      
-          return response()->json($data);
-         
-      }
- 
-      public function destroyImages(Request $request)
-      {
-          $filename =  $request->get('filename');
-          $name =  $request->get('name');
-          Gallery::where('filename',$filename)->delete();
-          $path = public_path('assets/foto-profil/').$name;
-         
-          if (file_exists($path)) {
-              unlink($path);
-          }
-          return response()->json([ 'name'=>$name, 'src'=>$filename]);
-      }  
+     // UPLOAD SINGLE DROPZONE
+     public function dropzoneStore(Request $request)
+     {
+         $request->validate([
+            'file' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+        ]);
 
-      public function deleteGambarPengguna(Request $request)
-      {
-          $id =  $request->id;
-            $dataPengguna = Pengguna::where('id_user',$id)->first();
-            $dataPengguna->gambar_pengguna != '' ? $gmbr='' : $gmbr=$dataPengguna->gambar_pengguna;
-            $dataPengguna->gambar_pengguna;
-        //     return  $gmbr;
-        //  return $dataPengguna->gambar_pengguna;
-   
-      
-        if($dataPengguna->gambar_pengguna!=''){
-               
-                $param_update = [
-                        'gambar_pengguna' => $gmbr,
-                ];
-                $updated = Pengguna::where('id_user',$id)->update($param_update);
+         $path = ('assets/foto-profil/');
+         !is_dir($path) &&
+             mkdir($path, 0755, true);
+        $image = $request->file('file');
 
-                Gallery::where('original_filename',$dataPengguna->gambar_pengguna)->delete();
-                $path = public_path('assets/foto-profil/').$dataPengguna->gambar_pengguna;
-               
-                if (file_exists($path)) {
-                    unlink($path);
-                }
-                $data['status'] = 'success';
-                $data['success'] = $dataPengguna->gambar_pengguna;
-                $data['message'] = 'File deleted.'; 
-       
+         $fileInfo = $image->getClientOriginalName();
+         $filename = pathinfo($fileInfo, PATHINFO_FILENAME);
+         $extension = $image->extension();
+
+         $imageName = 'jtv_'.time().'.'.$extension;
+         $uploaded =  $image->move(public_path('assets/foto-profil'),$imageName);
+
+         $image_full_path   = $path. $imageName;
+
+         if($uploaded)
+         {
+             $data['image_full_path'] = asset($image_full_path);
+             $data['image_path'] = $image_full_path;
+             $data['image_name'] = $imageName;
+             $data['status'] = 'success';
+             $data['message'] = 'Uploaded Successfully!';
+         }
+         else{
+             $data['status'] = 'error';
+             $data['message'] = 'File not uploaded.';
+         }
+         return response()->json($data);
+
+     }
+
+     public function destroyImages(Request $request)
+     {
+         $filename =  $request->get('filename');
+         $name =  $request->get('name');
+         Gallery::where('filename',$filename)->delete();
+         $path = public_path('assets/foto-profil/').$name;
+
+         if (file_exists($path)) {
+             unlink($path);
+         }
+         return response()->json([ 'name'=>$name, 'src'=>$filename]);
+     }
+
+     public function deleteGambarPengguna(Request $request)
+     {
+         $id =  $request->id;
+         $dataPengguna = Pengguna::where('id_user',$id)->first();
+
+        if($dataPengguna && $dataPengguna->gambar_pengguna!=''){
+            $gambar_to_delete = $dataPengguna->gambar_pengguna;
+
+            $param_update = ['gambar_pengguna' => ''];
+            $updated = Pengguna::where('id_user',$id)->update($param_update);
+
+            Gallery::where('original_filename', $gambar_to_delete)->delete();
+            $path = public_path('assets/foto-profil/').$gambar_to_delete;
+
+            if (file_exists($path)) {
+                unlink($path);
+            }
+            $data['status'] = 'success';
+            $data['message'] = 'File deleted.';
+
         }else{
-                $data['status'] = 'error';
-                $data['success'] = $dataPengguna->gambar_pengguna;
-                $data['message'] = 'File is empty.'; 
-       
+            $data['status'] = 'error';
+            $data['message'] = 'File is empty or not found.';
+
         }
         return response()->json($data);
-      }  
-    
+     }
+
 }
+

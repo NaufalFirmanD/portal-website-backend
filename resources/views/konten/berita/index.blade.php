@@ -7,19 +7,19 @@
 
       @section('content')
         <div class="container-xxl flex-grow-1 container-p-y">
-       
+
           <div class="d-flex justify-content-between">
-            <h5 class="card-header align-items-center mb-2">
-            
-             {{--    <button class="btn btn-sm btn-secondary waves-effect" 
+            <h5 class="mb-2 card-header align-items-center">
+
+             {{--    <button class="btn btn-sm btn-secondary waves-effect"
                 data-bs-toggle="tooltip"  data-bs-placement="bottom" data-bs-original-title="Reload Table Berita"
-                 id="reload_table"> 
+                 id="reload_table">
                   <span class="mdi mdi-reload"></span>  </button> --}}
-                  <span class="fw-bold mb-4" style="font-size:large;">
+                  <span class="mb-4 fw-bold" style="font-size:large;">
                     <span class="text-muted fw-light">Konten /</span> Daftar Berita</span>
-             
+
             </h5>
-            <h5 class="card-header align-items-center mb-2">
+            <h5 class="mb-2 card-header align-items-center">
               {{-- @can('create berita')
               <a href="{{route('berita.create')}}" class="btn btn-md btn-primary"> Add New  </a>
               @endcan --}}
@@ -28,7 +28,7 @@
             {{--   @if(auth()->user()->can('create berita'))
               <a href="{{route('berita.create')}}" class="btn btn-md btn-primary"> Add New  </a>
             @endif --}}
-            
+
 
 
 
@@ -36,33 +36,33 @@
               {{-- @if(filled(auth()->user()->getPermissionsViaRoles()->where('name', 'create berita'))) --}}
               @cekRolePermission('create berita')
               <a href="{{route('berita.create')}}" class="btn btn-md btn-primary"> Add New  </a>
-            
+
              @endcekRolePermission
-             
+
        </h5>
           </div>
-           
+
             <div class="row gy-4">
               <div class="col-md-12 col-lg-12">
               <div class="card">
                 <div class="card-header">
-                
+
               </div>
-                <div class="card-body">
-                  @cekRolePermission('read berita')
+                {{-- <div class="card-body">
+                  @cekRolePermission('read berita') --}}
                         {{-- <livewire:berita-table/> --}}
-                        @livewire('berita-table')
+                        {{-- @livewire('berita-table')
                    @endcekRolePermission
-                </div>
+                </div> --}}
                 </div>
               </div>
             </div>
         </div>
-             
+
       @endsection
 
-     
-    {{--   <h4 class="fw-bold mb-4"><span class="text-muted fw-light">Konten /</span> Jurnalisme Warga</h4>
+
+    {{--   <h4 class="mb-4 fw-bold"><span class="text-muted fw-light">Konten /</span> Jurnalisme Warga</h4>
       <div class="row gy-4">
         <div class="col-md-12 col-lg-12">
         <div class="card">
@@ -78,7 +78,7 @@
     <script>
 
       $( document ).ready(function() {
-        
+
         const url = document.URL;
         function load() {
           // console.log(url);
@@ -102,37 +102,37 @@
               terbaikBerita(id);
      });
 
-     
+
      function terbaruBerita(id){
-        $.ajax({  
+        $.ajax({
             url:`{{ route("berita.list_terbaru") }}`,
-            method:'POST',  
+            method:'POST',
             headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
-            data: {'id' : id },  
-            dataType : "JSON",  
-                success:function(data){  
-                if (data.status == "success") {  
-                    Swal.fire('Success!',  data.message + ' !','success');  
-                    Livewire.emit('refreshDatatable');} 
+            data: {'id' : id },
+            dataType : "JSON",
+                success:function(data){
+                if (data.status == "success") {
+                    Swal.fire('Success!',  data.message + ' !','success');
+                    Livewire.emit('refreshDatatable');}
                     else{ Swal.fire('Changes are not saved', '', 'info');}
                 }
-        });  
+        });
       }
 
       function terbaikBerita(id){
-        $.ajax({  
+        $.ajax({
             url:`{{ route("berita.list_terbaik") }}`,
-            method:'POST',  
+            method:'POST',
             headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
-            data: {'id' : id },  
-            dataType : "JSON",  
-                success:function(data){  
-                if (data.status == "success") {  
-                    Swal.fire('Success!',  data.message + ' !','success');  
-                    Livewire.emit('refreshDatatable');} 
+            data: {'id' : id },
+            dataType : "JSON",
+                success:function(data){
+                if (data.status == "success") {
+                    Swal.fire('Success!',  data.message + ' !','success');
+                    Livewire.emit('refreshDatatable');}
                     else{ Swal.fire('Changes are not saved', '', 'info');}
                 }
-        });  
+        });
       }
 
     $(document).on('click', '#trash_berita', function () {
@@ -161,24 +161,24 @@
               }
 
               function trashBerita(id){
-                $.ajax({  
+                $.ajax({
                 url:`{{ route("berita.trashed") }}`,
-                method:'POST',  
+                method:'POST',
                 headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
-                data: {'id' : id},  
-                dataType : "JSON",  
-                    success:function(data)  
-                    {  
-                   
-                    if (data.status == "success") {  
-                        Swal.fire('Saved!',  data.message + ' !','success');  
+                data: {'id' : id},
+                dataType : "JSON",
+                    success:function(data)
+                    {
+
+                    if (data.status == "success") {
+                        Swal.fire('Saved!',  data.message + ' !','success');
                         Livewire.emit('refreshDatatable');
-                        } 
+                        }
                             else{
                         Swal.fire('Changes are not saved', '', 'info');
                         }
                     }
-                });  
+                });
               }
   </script>
 @endpush

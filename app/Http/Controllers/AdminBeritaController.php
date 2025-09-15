@@ -384,8 +384,8 @@ class AdminBeritaController extends Controller
             $path_server = 'https://www.portaljtv.com/images/broken.webp';    
         }
     
-        $link_news = config('jp.path_url_fe').'news/'.$id_biro.'/'.$item->seo_berita;
-
+        // $link_news = config('jp.path_url_fe').'news/'.$id_biro.'/'.$item->seo_berita;
+        $link_news = config('jp.path_url_fe').'news/'.$item->seo_berita.'?biro='.$id_biro;
      $data = array();
      $data = [   
             'pengguna_data' => $pengguna_data,
@@ -412,7 +412,7 @@ class AdminBeritaController extends Controller
             // 'id_editor' => 'required',
             'rangkuman_berita' => 'required',
             'status_berita' => 'required',
-            'tags_berita' => 'required',
+//            'tags_berita' => 'required',
         ]);
 
         // Retrieve the validated input...
@@ -458,17 +458,17 @@ class AdminBeritaController extends Controller
             $result['message'] = "SEO Berita sudah Digunakan!";
             return response()->json($result);
         }else{
+            $createBerita = TbBerita::create($param_insert);
+
+            if($createBerita){
+                $lastId = $createBerita->id_berita;
                 //Create Hit Counter
-              $create_hitcounter = HitCounter::create($param_hit_counter);
-                if($create_hitcounter){
-                    //Create into Tb_berita
-                    $create = TbBerita::create($param_insert);
-                    $lastId = $create->id_berita;
-                }else{
-                    $result['status'] = "error";
-                    $result['message'] = "Gagal Input Berita Baru!";
-                    return response()->json($result);  
-                }
+                $create_hitcounter = HitCounter::create($param_hit_counter);
+            }else{
+                $result['status'] = "error";
+                $result['message'] = "Gagal Input Berita Baru!";
+                return response()->json($result); 
+            }
         }
 
         if($request->tags_berita){
@@ -509,7 +509,7 @@ class AdminBeritaController extends Controller
            }
         }
        
-        if($create) {
+        if($createBerita) {
             $result['lastId'] = $lastId;
             $result['status'] = "success";
             $result['message'] = "Post Created successfully!";
@@ -617,12 +617,12 @@ class AdminBeritaController extends Controller
         }
 
         //Error jika Tags Kosong
-       if(!isset($request->tags_berita)){
-        $result['status'] = "error";
-        $result['message'] = "Silakan Input Tags Berita";
-        return response()->json($result);
-       }
-        
+//       if(!isset($request->tags_berita)){
+//        $result['status'] = "error";
+//        $result['message'] = "Silakan Input Tags Berita";
+//        return response()->json($result);
+//       }
+        if(isset($request->tags_berita)){
         $data_tags = array_column(json_decode($request->tags_berita), 'value'); // item
        
         $old_tagging = TaxonomyTagging::where('id_berita', $request->id_berita) 
@@ -685,7 +685,7 @@ class AdminBeritaController extends Controller
                 }
             }
         } 
-
+	}
         //Param Update Tb Berita
         $param_update = [
             'judul_berita' => $request->judul_berita,

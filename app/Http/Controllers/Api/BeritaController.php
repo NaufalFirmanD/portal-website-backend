@@ -218,7 +218,7 @@ class BeritaController extends Controller
         ->firstOrFail();
 
         // return $news->getTag($id, $limit);
-         $tagjudul = BeritaResource::collection($news->getTag($id, $limit))
+         $tagjudul = BeritaResource::collection($news->getTag($id, 50))
             ->additional(['section' => [
             'title' => ($title) ? $title->nama_tag :'',
             'link' =>  config('jp.path_url_be')."api/news/tag/".$id,

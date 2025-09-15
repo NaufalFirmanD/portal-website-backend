@@ -40,7 +40,6 @@ class GalleryController extends Controller
 
         if($deleteData)
         {
-            // $data['image_full_path'] = config('jp.path_url_web').$image_full_path;
             $data['image_name'] = $name;
             $data['src'] = $path;
             $data['status'] = 'success';
@@ -109,7 +108,6 @@ class GalleryController extends Controller
             $lastId = $create->id;
             if($create)
                 {
-                    // $data['image_full_path'] = config('jp.path_url_web').$image_full_path;
                     $data['image_full_path'] = asset('').$image_full_path;
                     $data['image_path'] = $image_full_path;
                     $data['image_name'] = $request->image_name_add;
@@ -177,10 +175,6 @@ class GalleryController extends Controller
              $path = ('assets/sorot/');
          }
 
-        
-         !is_dir($path) &&
-             mkdir($path, 0755, true);
-
 
          $image = $request->file('file');
        
@@ -190,7 +184,6 @@ class GalleryController extends Controller
          $file_name= $filename.'-'.time().'.'.$extension;
      
          $imageName = 'jtv_'.time().'.'.$image->extension();
-        //  $uploaded =  $image->move(public_path('assets/upload-gambar'),$imageName);
         $new_folder = public_path($path); 
         $uploaded =  $image->move($new_folder,$imageName);
 
@@ -221,7 +214,6 @@ class GalleryController extends Controller
          $filename =  $request->get('filename');
          $name =  $request->get('name');
          Gallery::where('filename',$filename)->delete();
-        //  $path = public_path('assets/upload-gambar/').$name;
          $path = public_path($filename);
         
          if (file_exists($path)) {

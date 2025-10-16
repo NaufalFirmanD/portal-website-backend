@@ -12,7 +12,7 @@ class Opini extends Model
 {
     use HasFactory, HasRoles;
 
-    protected $table = 'v_opini';
+    protected $table = 'tb_opini';
 
     protected $primaryKey = 'id_opini';
     protected $guarded = [];

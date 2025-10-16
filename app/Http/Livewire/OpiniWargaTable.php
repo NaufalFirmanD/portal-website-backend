@@ -32,79 +32,75 @@ class OpiniWargaTable extends DataTableComponent
 
     public function builder(): Builder
     {
-        return  Opini::query()
-                    ->latest('id_opini')
-                    ->latest('date_publish_opini')
-                    ->latest('date_input_opini')
-                    ->select('v_opini.*');
+        return  Opini::query()->with('tipetulisan');
     }
 
     public function configure(): void
     {
         $this->setPrimaryKey('id_opini')
-        ->setSecondaryHeaderEnabled()
-        ->setSecondaryHeaderStatus(true)
-        ->setRememberColumnSelectionDisabled()
+            ->setSecondaryHeaderEnabled()
+            ->setSecondaryHeaderStatus(true)
+            ->setRememberColumnSelectionDisabled()
 
-        ->setHideReorderColumnUnlessReorderingEnabled()
-        ->setFilterLayoutSlideDown()
-        ->setRememberColumnSelectionDisabled()
-        ->setBulkActionsEnabled()
-        ->setSelectAllDisabled()
-        ->setPerPageAccepted([10, 25, 50, 100])
-        ->setPerPage(50)
-        ->setSecondaryHeaderTrAttributes(function($rows) {
-            return ['class' => 'bg-gray-100'];
-        })
-        ->setSecondaryHeaderTdAttributes(function(Column $column, $rows) {
-            if ($column->isField('id_berita')) {
-                return ['class' => 'text-red-500'];
-            }
+            ->setHideReorderColumnUnlessReorderingEnabled()
+            ->setFilterLayoutSlideDown()
+            ->setRememberColumnSelectionDisabled()
+            ->setBulkActionsEnabled()
+            ->setSelectAllDisabled()
+            ->setPerPageAccepted([10, 25, 50, 100])
+            ->setPerPage(50)
+            ->setSecondaryHeaderTrAttributes(function ($rows) {
+                return ['class' => 'bg-gray-100'];
+            })
+            ->setSecondaryHeaderTdAttributes(function (Column $column, $rows) {
+                if ($column->isField('id_berita')) {
+                    return ['class' => 'text-red-500'];
+                }
 
-            return ['default' => true];
-        })
+                return ['default' => true];
+            })
 
-        ->setFooterTrAttributes(function($rows) {
-            return ['class' => 'bg-gray-100'];
-        })
-        ->setFooterTdAttributes(function(Column $column, $rows) {
-            if ($column->isField('judul_berita')) {
-                return ['class' => 'text-green-500'];
-            }
+            ->setFooterTrAttributes(function ($rows) {
+                return ['class' => 'bg-gray-100'];
+            })
+            ->setFooterTdAttributes(function (Column $column, $rows) {
+                if ($column->isField('judul_berita')) {
+                    return ['class' => 'text-green-500'];
+                }
 
-            return ['default' => true];
-        })
+                return ['default' => true];
+            })
 
-        ->setUseHeaderAsFooterEnabled()
-        ->setHideBulkActionsWhenEmptyEnabled()
+            ->setUseHeaderAsFooterEnabled()
+            ->setHideBulkActionsWhenEmptyEnabled()
 
-        ->setThAttributes(function(Column $column) {
-            if ($column->getTitle() === 'Status') {
-                return [
-                  'width' => '10%',
-                ];
-              }
+            ->setThAttributes(function (Column $column) {
+                if ($column->getTitle() === 'Status') {
+                    return [
+                        'width' => '10%',
+                    ];
+                }
 
-         
-            if ($column->getTitle() === 'Created at') {
-                return [
-                  'width' => '15%',
-                ];
-              }
 
-            if ($column->getTitle() === 'Publish at') {
-                return [
-                  'width' => '15%',
-                ];
-              }
-            
-            if ($column->getTitle() === 'Actions') {
-                return [
-                  'width' => '14%',
-                ];
-              }
-            return [];
-          })
+                if ($column->getTitle() === 'Created at') {
+                    return [
+                        'width' => '15%',
+                    ];
+                }
+
+                if ($column->getTitle() === 'Publish at') {
+                    return [
+                        'width' => '15%',
+                    ];
+                }
+
+                if ($column->getTitle() === 'Actions') {
+                    return [
+                        'width' => '14%',
+                    ];
+                }
+                return [];
+            })
         ;
     }
 
@@ -118,7 +114,7 @@ class OpiniWargaTable extends DataTableComponent
             Column::make('Judul Opini', 'judul_opini')
                 ->searchable()
                 ->hideIf(true),
-                Column::make("Status", "status_opini")
+            Column::make("Status", "status_opini")
                 ->searchable()
                 ->sortable()
                 ->hideIf(true),
@@ -126,60 +122,59 @@ class OpiniWargaTable extends DataTableComponent
             Column::make('Title')
                 ->searchable()
                 ->label(
-                    function ($row)  { 
-                        if($row->status_opini=='Publish') {
-                        return  '<a href="https://www.portaljtv.com/baca/'.$row->seo_opini.'" target="_blank">'.$row->judul_opini.'</a>' ;
-                      }else{
-                        return $row->judul_opini;
-                      }
-                    })
-                 ->html(),
-            
-            Column::make("Category", "tipetulisan.judul")                
+                    function ($row) {
+                        if ($row->status_opini == 'Publish') {
+                            return  '<a href="https://www.portaljtv.com/baca/' . $row->seo_opini . '" target="_blank">' . $row->judul_opini . '</a>';
+                        } else {
+                            return $row->judul_opini;
+                        }
+                    }
+                )
+                ->html(),
+
+            Column::make("Category", "tipetulisan.judul")
                 ->searchable()
                 ->sortable()
-                ->format(function( $status_opini ) {
+                ->format(function ($status_opini) {
                     return $status_opini;
-                    
                 })
                 ->html(),
 
-            Column::make("Status", "status_opini")                
+            Column::make("Status", "status_opini")
                 ->searchable()
                 ->sortable()
-                ->format(function( $status_opini ) {
-                    if($status_opini=='Publish'){
+                ->format(function ($status_opini) {
+                    if ($status_opini == 'Publish') {
                         return '<span class="badge bg-success">Publish</span>';
-                    }elseif($status_opini=='Schedule'){
+                    } elseif ($status_opini == 'Schedule') {
                         return '<span class="badge bg-info">Schedule</span>';
-                    }elseif($status_opini=='Draft'){
+                    } elseif ($status_opini == 'Draft') {
                         return '<span class="badge bg-secondary">Draft</span>';
-                    }elseif($status_opini=='trash'){
+                    } elseif ($status_opini == 'trash') {
                         return '<span class="badge bg-danger">Trash</span>';
                     }
-                  
                 })
                 ->html(),
 
             Column::make("Created at", "date_input_opini")
                 ->sortable()
-                ->format(function( $date_input_opini ) {
-                 
+                ->format(function ($date_input_opini) {
+
                     echo  Carbon::parse($date_input_opini)->format('j F y H:i:s');
-                   })
-                   ->html(),
+                })
+                ->html(),
             Column::make("Publish at", "date_publish_opini")
                 ->sortable()
-                ->format(function( $date_publish_opini ) {
-                 
+                ->format(function ($date_publish_opini) {
+
                     echo  Carbon::parse($date_publish_opini)->format('j F y H:i:s');
-                   })
-                   ->html(),
+                })
+                ->html(),
             Column::make("Actions", "id_opini")
-                ->format(function( $id_opini) {
-                        $edit = '<a href="'.route('edit.jurnalismewarga','id='.$id_opini.'').'" target="_blank" class="btn btn-xs btn-secondary"><i class="mdi mdi-pencil mdi-12px"></i></a>';
-                        $delete = '<a href="'.route('destroy.jurnalismewarga','id='.$id_opini.'').'" class="btn btn-xs btn-danger"><i class="mdi mdi-trash-can mdi-12px"></i></a>';  
-                    return $edit.'  '.$delete;
+                ->format(function ($id_opini) {
+                    $edit = '<a href="' . route('edit.jurnalismewarga', 'id=' . $id_opini . '') . '" target="_blank" class="btn btn-xs btn-secondary"><i class="mdi mdi-pencil mdi-12px"></i></a>';
+                    $delete = '<a href="' . route('destroy.jurnalismewarga', 'id=' . $id_opini . '') . '" class="btn btn-xs btn-danger"><i class="mdi mdi-trash-can mdi-12px"></i></a>';
+                    return $edit . '  ' . $delete;
                 })
                 ->html(),
         ];
@@ -201,11 +196,11 @@ class OpiniWargaTable extends DataTableComponent
                     'maxlength' => 10,
                     'placeholder' => 'Judul Opini',
                 ])
-                ->filter(function(Builder $builder, string $value) {
-                    $builder->where('judul_opini', 'like', '%'.$value.'%');
+                ->filter(function (Builder $builder, string $value) {
+                    $builder->where('judul_opini', 'like', '%' . $value . '%');
                 }),
-            
-        
+
+
             SelectFilter::make('Status')
                 ->setFilterPillTitle('Opini Status')
                 ->setFilterPillValues([
@@ -217,14 +212,14 @@ class OpiniWargaTable extends DataTableComponent
                     'Publish' => 'Publish',
                     'Draft' => 'Draft',
                 ])
-                ->filter(function(Builder $builder, string $value) {
+                ->filter(function (Builder $builder, string $value) {
                     if ($value === 'Publish') {
                         $builder->where('status_opini', 'Publish');
                     } elseif ($value === 'Draft') {
                         $builder->where('status_opini', 'Draft');
                     }
                 }),
-           
+
         ];
     }
 
@@ -241,7 +236,4 @@ class OpiniWargaTable extends DataTableComponent
 
         $this->clearSelected();
     }
-
-
-
 }

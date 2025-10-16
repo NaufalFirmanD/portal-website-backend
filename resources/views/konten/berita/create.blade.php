@@ -23,7 +23,7 @@
         margin-left:5px;
         }
         /* Unchecked state */
-       
+
         .swal2-container {
         z-index: 10000;
         }
@@ -43,7 +43,7 @@
         max-height: 720px;
        }
         .img-container {
- 
+
         max-width: 100%;
         }
 
@@ -82,7 +82,7 @@
         .dropzone .dz-preview .dz-error-message{
             top: 144px;
         }
-       
+
 		.image_area {
 		  position: relative;
 		}
@@ -95,10 +95,10 @@
         img {
         max-width: 100%; /* This rule is very important, please do not ignore this! */
         }
-        
+
 		.preview {
   			overflow: hidden;
-  			width: 160px; 
+  			width: 160px;
   			height: 160px;
   			margin: 10px;
   			border: 1px solid red;
@@ -141,9 +141,9 @@
             border-radius: 6px;
             font-size: x-large;
         }
-		
+
 </style>
-  
+
 </head>
 
     @endpush
@@ -169,11 +169,11 @@
                             Input Baru
                            @else
                             Edit
-                            <a href="{{ route('berita.create') }}" target="_blank" type="button" class="btn btn-white btn-sm waves-effect" 
+                            <a href="{{ route('berita.create') }}" target="_blank" type="button" class="btn btn-white btn-sm waves-effect"
                             data-bs-toggle="tooltip"  data-bs-placement="top" data-bs-original-title="Form Buat Berita Baru">Buat Baru</a>
                            @endif
                         </h4>
-                          
+
                         <h4 class="fw-bold py-1 mb-3">
                             @if ($status_form === "create_form")
                             <button type="button" class="btn btn-primary btn-md waves-effect" id="storeBerita">Simpan</button>
@@ -181,18 +181,18 @@
                            @else
                            <button type="button" class="btn btn-primary btn-md waves-effect" id="updateStore">Update</button>
                            <a href="{{ route('konten.berita') }}" type="button" class="btn btn-grey btn-sm waves-effect" id="backNews"><span class="mdi mdi-close-thick"></span></a>
-                           @endif   
-                      
+                           @endif
+
                         </h4>
                     </div>
                 </div>
-                
-                <input type="hidden" class="form-control" id="nama_form" 
+
+                <input type="hidden" class="form-control" id="nama_form"
                 value="@if($status_form === "create_form"){{'create'}}@else{{'edit'}}@endif">
 
                 <input type="hidden" class="form-control" id="id_berita" name="id_berita"
                 value="@if($status_form === "edit_form"){{$item->id_berita}}@else{{''}}@endif">
-               
+
                 <div class="row justify-content-center">
                     <div class="col-12 col-md-8 mb-3">
                         <div class="">
@@ -204,48 +204,49 @@
                                 @livewire('berita.seo-berita', ['data' => $item ?? null])
 
                             <div class="row g-2">
-                                <div class="col-12 col-md-6">
-                                    <div class="form-floating form-floating-outline">
-                                        <select id="author-dropdown" class="select2 form-select" 
-                                        wire:model="id_author" name="id_author">
-                                            <option value="">-- Pilih Author --</option>
-                                            @foreach ($list_pengguna as $data)
-                                            @if ($status_form === "create_form")
-                                            <option value="{{$data['pengguna']->id_pengguna}}">
-                                                {{$data['pengguna']->nama_pengguna}}
-                                            </option>
-                                            
-                                            @elseif ($status_form === "edit_form")
-                                                <option value="{{ $data['pengguna']->id_pengguna }}" 
-                                                    {{ $data['pengguna']->id_pengguna == $item->id_author ? 'selected' : '' }}>
-                                                    {{$data['pengguna']->nama_pengguna}}
-                                                </option>
-                                            @endif
-                                            @endforeach
-                                        </select>
-                                        <label for="author">Author</label>
+                               <div class="col-12 col-md-6">
+                                        <div class="form-floating form-floating-outline">
+                                            <select id="author-dropdown" class="select2 form-select" wire:model="id_author" name="id_author">
+                                                <option value="">-- Pilih Author --</option>
+                                                @foreach ($list_pengguna as $penulis) <!-- Loop melalui $list_pengguna yang sekarang berisi data Penulis -->
+                                                    <!-- Tidak perlu pengecekan $penulis->pengguna karena $list_pengguna berasal dari model Penulis -->
+                                                    <!-- Kita bisa langsung akses field dari objek $penulis -->
+                                                    @if ($status_form === "create_form")
+                                                        <option value="{{$penulis->id_penulis}}"> <!-- Gunakan id_penulis -->
+                                                            {{$penulis->nama_penulis}} <!-- Gunakan nama_penulis -->
+                                                        </option>
+                                                    @elseif ($status_form === "edit_form")
+                                                        <option value="{{ $penulis->id_penulis }}" <!-- Gunakan id_penulis -->
+                                                            {{ $penulis->id_penulis == $item->id_author ? 'selected' : '' }}> <!-- Bandingkan dengan id_penulis -->
+                                                            {{$penulis->nama_penulis}} <!-- Gunakan nama_penulis -->
+                                                        </option>
+                                                    @endif
+                                                @endforeach
+                                            </select>
+                                            <label for="author">Author</label>
+                                        </div>
+                                        @error('id_author')
+                                        <span class="text-danger">{{ $message }}</span> <!-- Ganti dd($message) -->
+                                        @enderror
                                     </div>
-                                    @error('id_author') 
-                                    <span class="text-danger">{{ dd($message) }}</span> @enderror
-                                </div>
-                               
+
                                 <div class="col-12 col-md-6">
                                     <div class="form-floating form-floating-outline">
                                         <select id="id_editor" class="select2 form-select" name="id_editor">
                                             <option value="">-- Pilih Editor --</option>
-                                          
-                                            @foreach ($list_editor as $data)
-                                            @if ($status_form === "create_form")
-                                            <option value="{{$data->pengguna->id_pengguna}}">
-                                                {{$data->pengguna->nama_pengguna}}
-                                            </option>
-                                            
-                                            @elseif ($status_form === "edit_form")
-                                                <option value="{{ $data->pengguna->id_pengguna }}" 
-                                                    {{ $data->pengguna->id_pengguna == $item->editor_berita ? 'selected' : '' }}>
-                                                    {{$data->pengguna->nama_pengguna}}
-                                                </option>
-                                            @endif
+                                            @foreach ($list_editor as $data) <!-- $list_editor masih berisi array objek User dengan relasi pengguna -->
+                                                @if($data->pengguna) <!-- Tetap gunakan pengecekan untuk Editor -->
+                                                    @if ($status_form === "create_form")
+                                                        <option value="{{$data->pengguna->id_pengguna}}">
+                                                            {{$data->pengguna->nama_pengguna}}
+                                                        </option>
+                                                    @elseif ($status_form === "edit_form")
+                                                        <option value="{{ $data->pengguna->id_pengguna }}"
+                                                            {{ $data->pengguna->id_pengguna == $item->editor_berita ? 'selected' : '' }}>
+                                                            {{$data->pengguna->nama_pengguna}}
+                                                        </option>
+                                                    @endif
+                                                @endif
                                             @endforeach
                                         </select>
                                         <label for="author">Editor</label>
@@ -254,8 +255,8 @@
 
                                 <div class="col-12 col-md-6">
                                     <div class="form-floating form-floating-outline mb-3 mt-1">
-                                        <input type="text" class="form-control" id="kota_berita" name="kota_berita" 
-                                        style="text-transform: uppercase" placeholder=" " 
+                                        <input type="text" class="form-control" id="kota_berita" name="kota_berita"
+                                        style="text-transform: uppercase" placeholder=" "
                                         aria-describedby="floatingInputKota" value="@if ($status_form === "edit_form"){{ $item->kota_berita }}@endif">
                                         <label for="Kota Berita">Kota Berita</label>
                                         <div id="floatingInputKota" class="form-text">
@@ -269,24 +270,24 @@
                             <div class="form-group mb-3 d-flex gap-2">
                                 <div class="div">
                                     <button type="button" class="btn btn-secondary btn-sm waves-effect waves-light"
-                                    data-bs-target="#modalMediaLib" id="add_media" data-bs-toggle="tooltip"  
+                                    data-bs-target="#modalMediaLib" id="add_media" data-bs-toggle="tooltip"
                                     data-bs-placement="top" data-bs-original-title="Insert Image ke Artikel">
                                     <i class="tf-icons mdi mdi-image-multiple-outline me-1"></i>Tambah Media
                                 </button>
                                 </div>
                                 <div class="div">
-                                <button type="button" id="btn-embed-socmed" class="btn btn-light btn-sm waves-effect waves-light"> 
+                                <button type="button" id="btn-embed-socmed" class="btn btn-light btn-sm waves-effect waves-light">
                                 <i class="tf-icons mdi mdi-link me-1"></i>Social Media</button>
                                 </div>
-                               
+
                             </div>
 
-                         
+
                            {{-- Editor ARTIKEL --}}
                             <div class="mb-3 quill-editor" id="editor" name="editor" spellcheck="false"></div>
 
                             <textarea name="artikel_berita" id="artikel_berita" style="display:none;" class="form-control mb-3" cols="30" rows="10">@if($status_form == 'edit_form'){{ $item->artikel_berita}} @endif </textarea>
-                            
+
 
                             <div class="row mb-3">
                                 <div class="col-12">
@@ -312,7 +313,7 @@
                             <h5 class="card-action-title" style="margin-bottom: 0rem;">Setting</h5>
                             @if ($status_form === "edit_form")
                             <a href="{{ $link_news }}" target="_blank" type="button"
-                            class="btn btn-sm btn-white waves-effect waves-light" data-bs-toggle="tooltip" 
+                            class="btn btn-sm btn-white waves-effect waves-light" data-bs-toggle="tooltip"
                             data-bs-placement="top" data-bs-original-title="Lihat Berita">Preview <span class="mdi mdi-web"></span></a>
                             @endif
                             </div>
@@ -329,33 +330,33 @@
                                         <div id="accordionStyle1-0" class="accordion-collapse collapse show" data-bs-parent="#accordionStyle1">
                                           <div class="accordion-body">
                                             <div class="panel panel-default">
-                                                <div class="panel-body">						
+                                                <div class="panel-body">
                                                 <div class="item-list-body">
                                                     <div class="form-floating form-floating-outline mb-3">
                                                         <select id="status_berita" class="select form-select" name="status_berita">
                                                             <option value="" @if($status_form == 'edit_form') {{ $item->status_berita == 'trash' ? 'selected' : '' }}  @endif > Pilih </option>
-                                                            <option value="Draft"  
+                                                            <option value="Draft"
                                                                 @if($status_form == 'create_form')
                                                                     selected
                                                                 @elseif($status_form == 'edit_form')
-                                                                {{ $item->status_berita == 'Draft' ? 'selected' : '' }} 
+                                                                {{ $item->status_berita == 'Draft' ? 'selected' : '' }}
                                                                 @endif
                                                                 > Draft </option>
-                                                            <option value="Schedule" 
+                                                            <option value="Schedule"
                                                                 @if($status_form == 'edit_form')
-                                                                    {{ $item->status_berita == 'Schedule' ? 'selected' : '' }} 
+                                                                    {{ $item->status_berita == 'Schedule' ? 'selected' : '' }}
                                                                  @endif>Schedule</option>
 
-                                                            <option value="Publish" 
+                                                            <option value="Publish"
                                                             @if($status_form == 'edit_form')
-                                                                {{ $item->status_berita == 'Publish' ? 'selected' : '' }} 
+                                                                {{ $item->status_berita == 'Publish' ? 'selected' : '' }}
                                                                 @endif>Publish</option>
                                                         </select>
                                                         <label for="status_berita">Status</label>
                                                         @error('status_berita') <span class="text-danger">{{ $message }}</span> @enderror
                                                     </div>
-                
-                                                 
+
+
                                                     <!-- Datetime Picker-->
                                                     <div class="form-floating form-floating-outline mb-3" id="div-tgl-publish">
                                                         <input
@@ -372,7 +373,7 @@
                                                         <div class="form-text" id="text_tgl_publish">Pilih Tanggal dan Waktu Schedule Publih Berita*</div>
                                                     </div>
                                                     <!-- /Datetime Picker-->
-                                                        
+
                                                     <div class="form-floating form-floating-outline mb-3 hides" id="div_edit_publish_berita">
                                                         <input type="text"
                                                             class="form-control" placeholder="Tanggal Publish"
@@ -383,16 +384,16 @@
                                                     <!-- Date Picker-->
                                                     <div class="form-floating form-floating-outline mb-3 hides">
                                                         <div class="form-floating form-floating-outline">
-                                                        <input type="text" class="form-control" 
+                                                        <input type="text" class="form-control"
                                                         value="@if($status_form == 'edit_form'){{ $item->expired_berita}} @else 0000-00-00 @endif"
-                                                        placeholder="Tanggal Expired" 
+                                                        placeholder="Tanggal Expired"
                                                         id="expired_berita" name="expired_berita"/>
                                                         <label for="expired_berita">Tanggal Expired</label>
                                                         </div>
                                                     </div>
                                                     <!-- /Date Picker -->
-                                                                                                    
-                                             </div>	
+
+                                             </div>
 
                                                 <div class="item-list-footer" id="div-add-publish-berita" style="display:none;">
                                                     <div class="d-grid gap-2 d-md-flex justify-content-md-end">
@@ -404,7 +405,7 @@
                                             </div>
                                           </div>
                                         </div>
-                                      </div>   
+                                      </div>
 
                                     <div class="accordion-item shadow-0 my-0">
                                       <h2 class="accordion-header">
@@ -415,9 +416,9 @@
                                         <div id="accordionStyle1-1" class="accordion-collapse collapse show" data-bs-parent="#accordionStyle1">
                                         <div class="accordion-body">
                                             <div class="panel panel-default">
-                                                <div class="panel-body">						
+                                                <div class="panel-body">
                                                 <div class="item-list-body">
-                                            
+
                                                 <div class="form-floating form-floating-outline mb-4">
                                                     <select wire:model="id_kategori" id="id_kategori" name="id_kategori" class="select2 form-select">
                                                         <option value="0">-- Select Kategori --</option>
@@ -431,22 +432,22 @@
                                                 </div>
 
                                                 <div class="form-floating form-floating-outline mb-3"  style="display:none;">
-                                                    <input type="text" class="form-control" id="val_id_kategori" 
-                                                    name="val_id_kategori" 
+                                                    <input type="text" class="form-control" id="val_id_kategori"
+                                                    name="val_id_kategori"
                                                     value="@if($status_form == 'edit_form'){{$item->id_kategori}}@endif"
                                                     placeholder=" " aria-describedby="floatingValKategori">
                                                     <label for="Val Kategori">Val Kategori</label>
                                                     <div id="floatingValKategori" class="form-text">
                                                     </div>
                                                 </div>
-                                                                                 
+
                                             </div>
                                           </div>
                                         </div>
                                       </div>
                                     </div>
                                     </div>
-                                    
+
                                     <div class="accordion-item shadow-0 my-0">
                                       <h2 class="accordion-header">
                                         <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionStyle1-2" aria-expanded="false">
@@ -469,7 +470,7 @@
                                                   @endif" />
                                                 <label for="TagifyCustomInlineSuggestion">Tags Berita</label>
                                               </div>
-  
+
                                         </div>
                                       </div>
                                     </div>
@@ -487,7 +488,7 @@
                                                 <div class="flex-fill text-center">
                                                     <div class="form-check custom-option custom-option-icon">
                                                     <label class="form-check-label" style="padding: 0.8em;text-align: center;" for="tipe_berita_utama">
-                                                        
+
                                                         <input
                                                         class="form-check-input"
                                                         type="checkbox"
@@ -504,7 +505,7 @@
                                                     </label>
                                                     </div>
                                                 </div>
-                                            
+
                                                 <div class="flex-fill text-center">
                                                     <div class="form-check custom-option custom-option-icon">
                                                     <label class="form-check-label" for="tipe_berita_pilihan" style="padding: 0.8em;text-align: center;">
@@ -528,8 +529,8 @@
                                 </div>
                               </div>
                             </div>
-                     
-                          
+
+
                           <div class="card card-action mb-4 shadow-0 border">
                             <div class="card-header">
                                 <h5 class="card-action-title" style="margin-bottom: 0rem;">Featured Image</h5>
@@ -552,10 +553,10 @@
                                         <div class="card border-primary rounded mb-2"><img src="https://www.portaljtv.com/images/broken.webp" max-width: 90%; height="180px"/></div>
                                     </div>
                                 </div>
-                              
+
                                 <div class="form-floating form-floating-outline mb-3 mt-3 hides">
-                                    <input type="text" class="form-control" id="caption_gambar_berita" 
-                                    name="caption_gambar_berita" 
+                                    <input type="text" class="form-control" id="caption_gambar_berita"
+                                    name="caption_gambar_berita"
                                     value="@if($status_form == 'edit_form'){{$item->caption_gambar_berita}}@endif"
                                     placeholder=" " aria-describedby="floatingInputGambar">
                                     <label for="Gambar Berita">Caption Gambar Berita</label>
@@ -563,40 +564,40 @@
                                     @error('caption_gambar_berita') <span class="text-danger">{{ $message }}</span> @enderror
                                     </div>
                                 </div>
-                              
+
                                 <div class="d-block form-floating form-floating-outline mb-3 hides">
-                                    <select id="tipe_gambar_utama" class="select form-select" 
+                                    <select id="tipe_gambar_utama" class="select form-select"
                                     name="tipe_gambar_utama">
                                         <option value=""
                                         @if($status_form == 'edit_form')
-                                        {{ $item->tipe_gambar_utama == '' ? 'selected' : '' }} 
+                                        {{ $item->tipe_gambar_utama == '' ? 'selected' : '' }}
                                         @endif> Pilih </option>
                                         <option value="image"
                                         @if($status_form == 'edit_form')
-                                        {{ $item->tipe_gambar_utama == 'image' ? 'selected' : '' }} 
+                                        {{ $item->tipe_gambar_utama == 'image' ? 'selected' : '' }}
                                         @endif> Image </option>
-                                        <option value="video" 
+                                        <option value="video"
                                         @if($status_form == 'edit_form')
-                                        {{ $item->tipe_gambar_utama == 'video' ? 'selected' : '' }} 
+                                        {{ $item->tipe_gambar_utama == 'video' ? 'selected' : '' }}
                                         @endif> Video</option>
                                     </select>
                                     <label for="Tipe Gambar Utama">Tipe Gambar Utama</label>
-                                   
+
                                 </div>
-                                
+
                                 <div class="d-block form-floating form-floating-outline mb-3 hides">
-                                    <select wire:model="watermark_gambar_berita" id="watermark_gambar_berita" class="select form-select" 
+                                    <select wire:model="watermark_gambar_berita" id="watermark_gambar_berita" class="select form-select"
                                     name="watermark_gambar_berita">
                                         <option value="1"
                                         @if($status_form == 'edit_form')
-                                        {{ $item->watermark_gambar_berita == '1' ? 'selected' : '' }} 
+                                        {{ $item->watermark_gambar_berita == '1' ? 'selected' : '' }}
                                         @endif
                                         > Watermark </option>
                                         <option value="0"
                                         @if($status_form == 'create_form')
                                         selected
                                             @elseif($status_form == 'edit_form')
-                                            {{ $item->watermark_gambar_berita == '0' ? 'selected' : '' }} 
+                                            {{ $item->watermark_gambar_berita == '0' ? 'selected' : '' }}
                                             @endif
                                         >Tanpa Watermark</option>
                                     </select>
@@ -606,8 +607,8 @@
 
                                 {{-- Edit data Gambar Berita Utama --}}
                                 <div class="form-floating form-floating-outline mb-3 mt-3 hides">
-                                    <input type="text" class="form-control" id="edit_image_src" 
-                                    name="edit_image_src" 
+                                    <input type="text" class="form-control" id="edit_image_src"
+                                    name="edit_image_src"
                                     value="@if($status_form == 'edit_form'){{$item->gambar_depan_berita}}@endif"
                                     placeholder=" " aria-describedby="floatingImageSrc">
                                     <label for="Image Src">Image Src</label>
@@ -616,33 +617,33 @@
                                 </div>
                                     {{-- Edit data Caption Gambar Berita Utama --}}
                                 <div class="form-floating form-floating-outline mb-3 mt-3 hides">
-                                    <input type="text" class="form-control" id="edit_caption_image_src" 
-                                    name="edit_caption_image_src" 
+                                    <input type="text" class="form-control" id="edit_caption_image_src"
+                                    name="edit_caption_image_src"
                                     value="@if($status_form == 'edit_form'){{$item->caption_gambar_berita}}@endif"
                                     placeholder=" " aria-describedby="floatingCaptionImageSrc">
                                     <label for="Caption Image Src">Caption Image Src</label>
                                     <div id="floatingCaptionImageSrc" class="form-text">
                                     </div>
                                 </div>
-                                
+
                                 {{--   url images  --}}
                                 <div class="form-floating form-floating-outline mb-3 mt-3 hides">
-                                    <input type="text" class="form-control" id="edit_cekimage_src" 
-                                    name="edit_cekimage_src" 
+                                    <input type="text" class="form-control" id="edit_cekimage_src"
+                                    name="edit_cekimage_src"
                                     value="@if($status_form == 'edit_form'){{$img_utama}}@endif"
                                     placeholder=" " aria-describedby="floatingImageCekSrc">
                                     <label for="Cek Image Src">Cek Image Src</label>
                                     <div id="floatingImageCekSrc" class="form-text">
                                     </div>
                                 </div>
-                              
+
                               </div>
                             </div>
                           </div>
                         </form>
                     </div>  {{-- !col-md4 --}}
                 </div>
-        
+
                <!-- Modal Trigger -->
              <div class="modal fade" id="modalMediaLib" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-scrollable modal-fullscreen" role="document">
@@ -675,11 +676,11 @@
                                                 {{-- Search Images --}}
                                                 <div class="input-wrapper my-3 input-group input-group-lg input-group-merge p-0 mb-3">
                                                     <span class="input-group-text" id="basic-addon1"><i class="mdi mdi-magnify mdi-20px"></i></span>
-                                                    <input type="text" class="form-control search_image_data" placeholder="Search Image...." 
+                                                    <input type="text" class="form-control search_image_data" placeholder="Search Image...."
                                                     id="search_image_data" aria-label="Search" aria-describedby="basic-addon1">
                                                     <button type="button" class="btn btn-secondary btn-xs waves-effect btn-section-block"  id="reload_data_gallery"><span class="mdi mdi-refresh"></span></button>
                                                 </div>
-                                            
+
                                                 {{-- infinite loadmore --}}
                                                 <div id="id_image_gallery" class="row px1" style="max-height: calc(100vh - 240px); overflow-x: hidden;overflow-y: scroll;">
                                                     <!-- Results -->
@@ -704,7 +705,7 @@
 
                                             </div>
                                         </div>
-    
+
                                         <div class="col-12 col-md-3">
                                             <div class="card border shadow-0">
                                                 <div class="card-header">
@@ -716,7 +717,7 @@
                                                         </div>
 
                                                         <div class="form-floating form-floating-outline mb-3 mt-3">
-                                                            <input type="text" class="form-control" id="image_name" name="image_name" 
+                                                            <input type="text" class="form-control" id="image_name" name="image_name"
                                                             placeholder=" " aria-describedby="floatingImageName" readonly>
                                                             <label for="Image Name">Image Name</label>
                                                             <div id="floatingImageName" class="form-text">
@@ -725,14 +726,14 @@
 
                                                         <div class="form-group mb-3">
                                                             <div class="form-floating form-floating-outline mb-4">
-                                                                <textarea class="form-control" id="image_caption_text" rows="3" placeholder="..." 
+                                                                <textarea class="form-control" id="image_caption_text" rows="3" placeholder="..."
                                                                 name="image_caption_text" wire:model="image_caption_text" style="font-size: small;height: auto;" readonly></textarea>
                                                                 <label for="image_caption_text">Image Caption</label>
                                                             </div>
                                                         </div>
 
                                                         <div class="form-floating form-floating-outline mb-3 mt-3" hidden>
-                                                            <input type="text" class="form-control" id="image_caption" name="image_caption" 
+                                                            <input type="text" class="form-control" id="image_caption" name="image_caption"
                                                             placeholder=" " aria-describedby="floatingImageCaption" >
                                                             <label for="Image Caption">Image Caption</label>
                                                             <div id="floatingImageCaption" class="form-text">
@@ -740,7 +741,7 @@
                                                         </div>
 
                                                         <div class="form-floating form-floating-outline mb-3 mt-3" hidden>
-                                                            <input type="text" class="form-control" id="image_description" name="image_description" 
+                                                            <input type="text" class="form-control" id="image_description" name="image_description"
                                                             placeholder=" " aria-describedby="floatingImageDescription">
                                                             <label for="Image Description">Image Description</label>
                                                             <div id="floatingImageDescription" class="form-text">
@@ -756,7 +757,7 @@
                                                         </div>
 
                                                         <div class="form-floating form-floating-outline mb-3 mt-3 hides">
-                                                            <input type="text" class="form-control" id="image_url" name="image_url" 
+                                                            <input type="text" class="form-control" id="image_url" name="image_url"
                                                             placeholder=" " aria-describedby="floatingUrlEmbed" style="font-size: small;" readonly>
                                                             <label for="Image Url" >Image Url</label>
                                                             <div id="floatingUrlEmbed" class="form-text">
@@ -771,10 +772,10 @@
                                                         </div>
                                                     </form>
                                                 </div>
-                                            
+
                                             </div>
                                         </div>{{-- END COL-3 --}}
-                                    </div>{{-- END ROW --}}                             
+                                    </div>{{-- END ROW --}}
                                     {{-- @endforeach --}}
                               </div>
                               <div class="tab-pane fade " id="navs-pills-top-profile" role="tabpanel">
@@ -798,8 +799,8 @@
                                           <div class="card-header">
                                             <div class="d-flex justify-content-between">
                                               <label for="Image" class="text-primary">Detail Image</label>
-                                              <button type="button" class="btn btn-primary btn-md waves-effect" 
-                                              id="simpan_data_gallery" data-bs-toggle="tooltip"  data-bs-placement="top" 
+                                              <button type="button" class="btn btn-primary btn-md waves-effect"
+                                              id="simpan_data_gallery" data-bs-toggle="tooltip"  data-bs-placement="top"
                                               data-bs-original-title="Simpan data Gallery">Save</button>
                                             </div>
                                           </div>
@@ -813,16 +814,16 @@
                                                           <div class="d-none" id="area_watermark">
                                                             <canvas id="demo"></canvas>
                                                             <img id="watermark" alt="" crossOrigin="Anonymous" src="{{ asset('') }}assets/admin/upload_logo/jtv1-01.png">
-                                                            <input type="text" id="hasildemo"> 
-                                                          
+                                                            <input type="text" id="hasildemo">
+
                                                           </div>
                                                           <img id="imgdemo" class="img rounded" alt="">
                                                       </div>
                                                     </div>
-                                                    
+
                                                     <div class="col-12 col-md-6">
                                                       <div class="form-floating form-floating-outline mb-3">
-                                                      <select id="tipe_gambar" class="select form-select" 
+                                                      <select id="tipe_gambar" class="select form-select"
                                                         name="tipe_gambar">
                                                             <option value="berita"> Berita </option>
                                                             <option value="opini"> Opini</option>
@@ -851,7 +852,7 @@
                                                     </div>
                                                     <div class="col-12 col-md-6">
                                                       <div class="form-floating form-floating-outline mb-3">
-                                                        <select id="ukuran_gambar" class="select form-select" 
+                                                        <select id="ukuran_gambar" class="select form-select"
                                                         name="ukuran_gambar">
                                                             <option value="1"> Default </option>
                                                             <option value="2"> Special</option>
@@ -859,10 +860,10 @@
                                                         <label for="Ukuran Gambar">Ukuran Gambar</label>
                                                     </div>
                                                     </div>
-                                                  
+
                                                     <div class="col-12 col-md-6">
                                                       <div class="form-floating form-floating-outline mb-3">
-                                                        <select wire:model="watermark_gambar" id="watermark_gambar" class="select form-select" 
+                                                        <select wire:model="watermark_gambar" id="watermark_gambar" class="select form-select"
                                                         name="watermark_gambar">
                                                             <option value="1"> Watermark </option>
                                                             <option value="0" selected>Tanpa Watermark</option>
@@ -872,33 +873,33 @@
                                                     </div>
                                                     <div class="col-12">
                                                       <div class="form-floating form-floating-outline mb-3 mt-3">
-                                                        <input type="text" class="form-control" id="image_name_add" name="image_name_add" 
+                                                        <input type="text" class="form-control" id="image_name_add" name="image_name_add"
                                                         placeholder=" " aria-describedby="floatingImageName">
                                                         <label for="Nama Gambar">Nama Gambar</label>
                                                         <div id="floatingImageName" class="form-text">
                                                         </div>
                                                       </div>
                                                     </div>
-    
+
                                                     <div class="col-12">
                                                       <div class="form-group mb-3">
                                                         <div class="form-floating form-floating-outline mb-4">
-                                                            <textarea class="form-control" id="image_caption" rows="3" placeholder="..." 
+                                                            <textarea class="form-control" id="image_caption" rows="3" placeholder="..."
                                                             name="image_caption" style="font-size: small;height: auto;"></textarea>
                                                             <label for="Caption Gambar">Caption Gambar</label>
                                                         </div>
                                                     </div>
                                                     </div>
-    
+
                                                 </div>
-                                                
+
                                               </form>
                                           </div>
                                         </div>
-    
+
                                       </div>
                                   </div>
-                                   
+
                                 </div>
                             </div>
                             </div>
@@ -919,12 +920,12 @@
                     </div>
                     <div class="modal-body">
                         <div class="row mb-4">
-                       
+
                                 <div class="col-md mb-md-0 mb-2">
                                     <div class="form-check custom-option custom-option-icon cheked" id="div_embed_twitter">
                                     <label class="form-check-label custom-option-content" for="radio_embed_twitter">
                                         <span class="custom-option-body">
-                                    
+
                                         <img style="display: block;margin-left: auto;margin-right: auto;"
                                             src="{{ asset('') }}assets/img/icons/brands/twitter.png"
                                             class="w-px-40 mb-2 img-icon-brand"
@@ -998,25 +999,25 @@
                                     </label>
                                     </div>
                                 </div>
-                        
+
                           </div>
                          <!-- Custom Svg Icon Radios -->
                           <span id="ket_embed" class="mt-3">
                             <small> Silakan salin <strong>Nomor ID</strong> Status Postingan anda</small>
                           </span>
-                      
+
                          <div class="form-floating form-floating-outline mb-3 mt-3">
-                            <input type="text" class="form-control" id="url_embed" name="url_embed" 
+                            <input type="text" class="form-control" id="url_embed" name="url_embed"
                             placeholder=" " aria-describedby="floatingUrlEmbed" style="font-size: small;">
                             <label for="Embed Url" >Embed Url</label>
                             <div id="floatingUrlEmbed" class="form-text">
                             </div>
                         </div>
 
-               
+
                     <div class="modal-footer mt-3">
                         <button type="button" class="btn btn-primary" id="embed-submit">Embed</button>
-                          
+
                     </div>
                   </div>
                 </div>
@@ -1033,13 +1034,13 @@
                     </div>
                     <div class="modal-body">
                          <div class="form-floating form-floating-outline mb-3 mt-3">
-                            <input type="text" class="form-control" id="url_gambar_video" name="url_gambar_video" 
+                            <input type="text" class="form-control" id="url_gambar_video" name="url_gambar_video"
                             placeholder=" " aria-describedby="floatingUrlGambarVideo" style="font-size: small;">
                             <label for="Url Video Youtube" >Url Video Youtube</label>
                             <div id="floatingUrlGambarVideo" class="form-text">
                             </div>
                         </div>
-                        
+
                         <div class="form-floating form-floating-outline mb-4 mt-3">
                             <input type="text" class="form-control" id="thumbnail" name="thumbnail" placeholder=" " readonly
                             aria-describedby="floatingInputThumbnail" value="">
@@ -1049,10 +1050,10 @@
                             @error('thumbnail') <span class="text-danger">{{ $message }}</span> @enderror
                           </div>
 
-               
+
                     <div class="modal-footer mt-3">
                         <button type="button" class="btn btn-primary" id="submit-gambarvideo">Submit</button>
-                          
+
                     </div>
                   </div>
                 </div>
@@ -1102,7 +1103,7 @@
                     enabled: 0,
                     closeOnSelect: false
                     }
-                });    
+                });
             }
         });
 
@@ -1140,11 +1141,11 @@
             function check_tipe_news(){
                 var tbu = $('#tipe_berita_utama').val();
                 var tbp = $('#tipe_berita_pilihan').val();
-                
+
                 tbu == 1 ? $('#tipe_berita_utama_cx').prop('checked', true):$('#tipe_berita_utama_cx').prop('checked', false);
-                tbp == 1 ? $('#tipe_berita_pilihan_cx').prop('checked', true):$('#tipe_berita_pilihan_cx').prop('checked', false);                
+                tbp == 1 ? $('#tipe_berita_pilihan_cx').prop('checked', true):$('#tipe_berita_pilihan_cx').prop('checked', false);
             }
-            
+
             $(function () {
              $('[data-toggle="tooltip"]').tooltip()
             })
@@ -1193,7 +1194,7 @@
             var idkategori = this.value;
             var id_kategori = $('#val_id_kategori').val();
         });
-          
+
         //INFINITE LOAD
         var ENDPOINT = "{{url('/getimages_gallery')}}";
         var page = 1;
@@ -1202,11 +1203,11 @@
             save_edit_berita();
         });
 
-        //Pilih Get Image Berita 
+        //Pilih Get Image Berita
         $(document).on('click', '.get-image-berita', function () {
             var page = 1;
             infinteLoadMore(page);
-            
+
             $('#pilih_gambar_content').attr("style", "display: none !important");
             $('#modalMediaLib ').modal('show');
         });
@@ -1241,7 +1242,7 @@
         $(document).on('click', '#submit-gambarvideo', function () {
             tampil_gambar_video_edit();
         });
-    
+
         function tampil_gambar_video_edit()
         {
             $('#my_form').html('');
@@ -1286,7 +1287,7 @@
             var image_name = 'assets/upload-gambar/' + filename;
 
             $('#my_form').html('');
-    
+
             $('.get-video-berita').addClass('disabled');
             $('#my_form').append(`<div class="card border-primary rounded mb-2"><img src="`+img_url+`" max-width: 90%; height="180px" class="img rounded"/>
                                 </div>`);
@@ -1307,14 +1308,14 @@
             $('.get-image-berita').removeClass('disabled');
             $('#tipe_gambar_utama').val('');
             $('#tipe_gambar_utama').trigger('change');
-            
+
             $('#my_form').append(`<div class="card border-primary rounded mb-2"><img src="https://www.portaljtv.com/images/broken.webp" max-width: 90%; height="180px" class="img rounded"/>
                                 </div>`);
             var val_img_src =  $('#edit_image_src').val();
             var val_caption_img_src =  $('#edit_caption_image_src').val();
             $('#caption_gambar_berita').val(val_caption_img_src);
             $('#my_form').append('<input type="hidden" name="addimage_berita" class="form-control" value="'+val_img_src+'" />');
-        
+
         });
     </script>
     <script type="text/javascript">
@@ -1353,7 +1354,7 @@
                     // node.insertBefore(wrapper, node);
                     return node;
                 }
-                
+
                 static formats(node) {
                     let format = {};
                     if (node.hasAttribute('height')) {
@@ -1362,14 +1363,14 @@
                     if (node.hasAttribute('width')) {
                     format.width = node.getAttribute('width');
                     }
-                  
+
                     return format;
                 }
-                
+
                 static value(node) {
                     return node.getAttribute('src');
                 }
-                
+
                 format(name, value) {
                     if (name === 'height' || name === 'width') {
                     if (value) {
@@ -1417,7 +1418,7 @@
             TweetBlot.blotName = 'tweet';
             TweetBlot.tagName = 'div';
             TweetBlot.className = 'tweet';
-         
+
             Quill.register(TweetBlot);
             Quill.register(VideoBlot);
 
@@ -1474,10 +1475,10 @@
                         console.log(err);
                     }
                 }else{
-                    Swal.fire('Maaf!',  'silakan tempatkan kursor anda pada text editor!','warning');  
+                    Swal.fire('Maaf!',  'silakan tempatkan kursor anda pada text editor!','warning');
                     var data = '0';
                     return data;
-                } 
+                }
             }
 
             // PILIH MEDIA INSERT TO POST
@@ -1492,7 +1493,7 @@
                 var page =1;
                 infinteLoadMore(page);
             });
-            
+
             //klik pilih gambar image gallery
             $(document).on('click', '.img_gallerys', function (e) {
                 $('#lib_'+id_img).find('span').remove();
@@ -1513,15 +1514,15 @@
                     var imagecaption = $(this).data("imagecaption");
                     var imagedescription = $(this).data("imagedescription");
                     var src = $(this).data("src");
-      
+
                     var url_img = $('#base_url').val();
                     var src_img =  url_img+filename;
                     $('#lib_'+id_img).addClass("border-primary border-2 rounded");
-                 
+
                     $('#lib_'+id_img).append($checklist);
-                
+
                     $tampil_img = '<div class="card"><img src="'+ src +'" height="180px" width="310px" class="img rounded"></div>';
-                    
+
                     $('#img_detail').html('');
                     $('#img_detail').append($tampil_img);
                     $('#image_name').val(originalname);
@@ -1531,7 +1532,7 @@
                     $('textarea#image_description').val(imagedescription);
                     $('#image_url').val(src);
             });
-            
+
             // Button insert into post
             $(document).on('click', '#add-image-berita', function () {
                 var url_img = $('#base_url').val();
@@ -1541,7 +1542,7 @@
                 imageHandler2(src_img);
                 $('#modalMediaLib').modal('hide');
             });
-            
+
             var delayTimer;
             function doSearch(page) {
                 clearTimeout(delayTimer);
@@ -1556,7 +1557,7 @@
                 var page = 1;
                 doSearch(page);
             });
-            
+
             function search_image_data(page){
                 var keyword = $('#search_image_data').val();
                 if(keyword!=''){
@@ -1585,7 +1586,7 @@
                                 document.getElementById("load-more").style.visibility="hidden";
                                 document.getElementById('load-more').setAttribute('data-paginate', 2);
                                 $('#load-more').text('Load more...');
-                              
+
                             }else{
                                 document.getElementById("load-more").style.visibility="visible";
                                 document.getElementById('load-more').setAttribute('data-paginate', parseInt(page)+1);
@@ -1601,7 +1602,7 @@
                                 document.getElementById("load-more").style.visibility="hidden";
                                 document.getElementById('load-more').setAttribute('data-paginate', parseInt(page));
                                 $('#load-more').text('Load more...');
-                              
+
                             }else{
                                 document.getElementById("load-more").style.visibility="visible";
                                 document.getElementById('load-more').setAttribute('data-paginate', parseInt(page)+1);
@@ -1610,7 +1611,7 @@
                                 $('.auto-load').html("");
                                 $('#id_image_gallery').append(response.html);
                             }
-                      
+
                     })
                     .fail(function (jqXHR, ajaxOptions, thrownError) {
                         console.log('Server error occured');
@@ -1631,7 +1632,7 @@
 
             $('#load-more').click(function() {
                 var paginate = $(this).data('paginate');
-                const typeId = document.getElementById('load-more').dataset.paginate;    
+                const typeId = document.getElementById('load-more').dataset.paginate;
                 infinteLoadMore(typeId);
             });
 
@@ -1672,7 +1673,7 @@
                         console.log('Server error occured');
                     });
             }
-           
+
             $.fn.cropper.noConflict();
             $('.modal_upload').on('hidden.bs.modal', function () {
                 $(this).find(".image-container").html('');
@@ -1718,10 +1719,10 @@
                 let tanggal = d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+" "+d.getHours()+":"+d.getMinutes();
 
                 var formname = $('#nama_form').val();
-                
+
                 if(formname=='edit'){
                     if (flatpickrDateTime) {
-                       
+
                         flatpickrDateTime.flatpickr({
                         disableMobile: true,
                         enableTime: true,
@@ -1741,7 +1742,7 @@
                         });
                     }
                 }
-                
+
             })();
 
             function pilih_kategori(){
@@ -1775,7 +1776,7 @@
             {
                 var artikel_berita = $('#artikel_berita').val();
                 var formname = $('#nama_form').val();
-                
+
                 if(formname=='edit'){
                     quill.root.innerHTML=artikel_berita;
                 }
@@ -1785,22 +1786,22 @@
             function save_edit_berita(){
                 var formdata = $('#form_edit_berita').serializeIncludeDisabled();
                 $('#updateStore').addClass('disabled');
-                $.ajax({  
+                $.ajax({
                 url:`{{ route("berita.editstore") }}`,
-                method:'POST',  
-                data: formdata,  
-                dataType : "JSON",  
-                    success:function(data)  
-                    { 
-                        $('#updateStore').removeClass('disabled'); 
-                    if (data.status == "success") {  
-                        Swal.fire('Saved!',  data.message + ' !','success');  
+                method:'POST',
+                data: formdata,
+                dataType : "JSON",
+                    success:function(data)
+                    {
+                        $('#updateStore').removeClass('disabled');
+                    if (data.status == "success") {
+                        Swal.fire('Saved!',  data.message + ' !','success');
                             setTimeout(function(){// wait for 5 secs(2)
                                 location.reload(); // then reload the page.(3)
-                            }, 1000); 
-                        } 
+                            }, 1000);
+                        }
                             else{
-                                Swal.fire('Warning!',  data.message + ' !','warning');  
+                                Swal.fire('Warning!',  data.message + ' !','warning');
                             }
                     },
                     error: function (request, status, error) {
@@ -1816,16 +1817,16 @@
                             }else if(i=='rangkuman_berita'){
                                 var message_err = 'Rangkuman Berita';
                             }else{
-                                var message_err = i; 
+                                var message_err = i;
                             }
                             Swal.fire('Gagal Menyimpan', 'Silakan isi kolom ' + message_err , 'info');
-                            $('#updateStore').removeClass('disabled'); 
+                            $('#updateStore').removeClass('disabled');
                             return false;
                         })
-               
+
                         console.log(jsonValue.message);
                     }
-                });  
+                });
             }
 
             $(document).on('click', '#storeBerita', function () {
@@ -1842,20 +1843,20 @@
              function save_berita_baru(){
                 var formdata = $('#form_create_berita').serializeIncludeDisabled();
                  $('#storeBerita').addClass('disabled');
-                $.ajax({  
+                $.ajax({
                 url:`{{ route("berita.store") }}`,
-                method:'POST',  
-                data: formdata,  
-                dataType : "JSON",  
-                    success:function(data)  
-                    {  
+                method:'POST',
+                data: formdata,
+                dataType : "JSON",
+                    success:function(data)
+                    {
                         $('#storeBerita').removeClass('disabled');
-                    if (data.status == "success") {  
-                        Swal.fire('Saved!',  data.message + ' !','success');  
+                    if (data.status == "success") {
+                        Swal.fire('Saved!',  data.message + ' !','success');
                         setTimeout(function(){// wait for 5 secs(2)
                             // location.reload(); // then reload the page.(3)
                                window.location=data.url;
-                        }, 1000); 
+                        }, 1000);
                         } else{
                         Swal.fire('Berita Tidak Tersimpan', '', 'info');
                         location.reload();
@@ -1874,17 +1875,17 @@
                             }else if(i=='rangkuman_berita'){
                                 var message_err = 'Rangkuman Berita';
                             }else{
-                                var message_err = i; 
+                                var message_err = i;
                             }
                             Swal.fire('Gagal Menyimpan', 'Silakan isi kolom ' + message_err , 'info');
                             $('#storeBerita').removeClass('disabled');
                             return false;
-                          
+
                         })
-               
+
                         console.log(jsonValue.message);
                     }
-                });  
+                });
             }
 
             cek_status_berita();
@@ -1892,21 +1893,21 @@
             $(document).on('change', '#status_berita', function(){
                 cek_status_berita();
             });
-         
+
             function cek_status_berita(){
                 let val_status = $('#status_berita').val();
                 let edit_publish_berita = $('#edit_publish_berita').val();
-               
+
                 let d = new Date();
-                let tanggal = d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+" "+d.getHours()+":"+d.getMinutes();  
-             
+                let tanggal = d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+" "+d.getHours()+":"+d.getMinutes();
+
                 var formname = $('#nama_form').val();
                 if(formname=='edit'){
                     if(val_status=='Schedule' || val_status=='Publish'){
                         document.getElementById('div-tgl-publish').style.display = 'block';
                         document.getElementById('div-add-publish-berita').style.display = 'none';
                         let tgl_publish_edit = '';
-                        tgl_publish_edit = (edit_publish_berita == "0000-00-00 00:00") ?  tanggal : edit_publish_berita ;  
+                        tgl_publish_edit = (edit_publish_berita == "0000-00-00 00:00") ?  tanggal : edit_publish_berita ;
 
                         $('#tgl-publish').flatpickr({
                         disableMobile: true,
@@ -1921,7 +1922,7 @@
                         $('#tgl-publish').val('0000-00-00 00:00');
                         $('#expired_berita').val('0000-00-00');
                     }
-                    
+
                 }else{
                     if(val_status=='Schedule' || val_status=='Publish'){
                         document.getElementById('div-tgl-publish').style.display = 'block';
@@ -1941,9 +1942,9 @@
                         $('#expired_berita').val('0000-00-00');
                     }
                 }
-               
+
             }
-           
+
                 const contentDivs = document.querySelectorAll('.custom-option-icon');
                 const radioButtons = document.querySelectorAll('.rd_embed_socmed');
 
@@ -1951,17 +1952,17 @@
                 radioButtons.forEach(button => {
                     button.addEventListener('change', function() {
                         let val = $(this).val();
-                        
-                        $('.custom-option').removeClass('checked'); 
+
+                        $('.custom-option').removeClass('checked');
                         setTimeout(function(){// wait for 5 secs(2)
-                            $('#div_embed_'+val).addClass('checked'); 
-                        }, 100); 
-                       
+                            $('#div_embed_'+val).addClass('checked');
+                        }, 100);
+
                         if(val=='twitter'){
                             $('#ket_embed').html(' <small>Silakan salin <strong>Nomor ID</strong> Status Postingan anda.</small>');
                         }else if(val=='facebook'){
                             $('#ket_embed').html(' <small>Silakan Klik <strong>Sematkan</strong>, kemudian <strong>Salin Kode </strong> Postingan anda.</small>');
-                    
+
                         }else if(val=='instagram'){
                             $('#ket_embed').html(' <small>Silakan salin <strong> URL Instagram</strong> Postingan anda.</small>');
                         }else if(val=='youtube'){
@@ -1970,7 +1971,7 @@
 
                     });
                 });
-        
+
             $('#embed-submit').click(function() {
                 var v_src = $('#url_embed').val();
                 var val_socmed = $('input[name="radio_embed_socmed"]:checked').val();
@@ -1985,7 +1986,7 @@
                         insertEmbedYT(v_src);
                     }
                 }
-                
+
             });
 
             //youtube embed
@@ -1995,7 +1996,7 @@
                 let url = 'https://www.youtube.com/embed/'+ v_src +'?showinfo=0';
                 // quill.clipboard.dangerouslyPasteHTML(range.index, '<p>');
                 var isiembed = quill.insertEmbed(range.index , 'video', url, Quill.sources.USER);
-                
+
                 // quill.formatText(range.index + 1, 1, { height: '315', width: '560' });
                 quill.setSelection(range.index + 2, Quill.sources.SILENT);
                 // quill.clipboard.dangerouslyPasteHTML(range.index + 2, '</p>');
@@ -2006,7 +2007,7 @@
             //twitter embed
             function insertEmbedTwitter(v_src) {
                 if(v_src==''){
-                    Swal.fire('Maaf!', 'Id Twitter Tidak Boleh Kosong !','warning'); 
+                    Swal.fire('Maaf!', 'Id Twitter Tidak Boleh Kosong !','warning');
                 }else{
                     // console.log(v_src);
                     let range = quill.getSelection(true);
@@ -2015,14 +2016,14 @@
                     quill.insertText(range.index, '\n', Quill.sources.USER);
                     var act_insert = quill.insertEmbed(range.index + 1, 'tweet', id, Quill.sources.USER);
                     quill.setSelection(range.index + 2, Quill.sources.SILENT);
-     
+
                     if(act_insert){
-                        console.log('Tweet embedded successfully');   
+                        console.log('Tweet embedded successfully');
                         setTimeout(function(){// wait for 5 secs(2)
                                 change_text_quill();
                                 $('#url_embed').val('');
                                 $('#modalEmbed ').modal('hide');
-                            }, 1000); 
+                            }, 1000);
                     }else{
                         console.error('Failed to embed tweet');;
                     }
@@ -2063,7 +2064,7 @@
             $(document).on('click', '.close_crop', function () {
                 $('.modal').find('.image-container').html('');
             });
-            
+
             // transform cropper dataURI output to a Blob which Dropzone accepts
             function dataURItoBlob(dataURI) {
             var byteString = atob(dataURI.split(',')[1]);
@@ -2084,23 +2085,23 @@
                         canvas = document.getElementById("demo"),
                         ctx = canvas.getContext("2d");
                         img.crossOrigin = "Anonymous";
-                    
+
                         // (C) ADD WATERMARK (WHEN IMAGES ARE FULLY LOADED)
-                        function mark () { 
+                        function mark () {
                             var h;
-                            loaded++; 
+                            loaded++;
                             if (loaded==2) {
                                 // (C1) SET IMAGE
                                 canvas.width = img.naturalWidth;
                                 canvas.height = img.naturalHeight;
                                 ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight);
-                                
+
                                 // (C2) ADD WATERMARK
                                 ctx.drawImage(watermark, 1000, 20, 226, 38);
 
                                 h = canvas.toDataURL('image/jpeg', 1.0);
                                 $('#hasildemo').val(h);
-                      
+
                             }
                             return h;
                         }
@@ -2111,7 +2112,7 @@
                       watermark.src = wtmk;
                       hasil = mark;
                 }
-  
+
             // modal window template
             var modalTemplate = '<div class="modal fade modal_upload" tabindex="-1" role="dialog">' +
                     '<div class="modal-dialog modal-fullscreen" role="document">' +
@@ -2145,7 +2146,7 @@
             {
                 url:'/media/store',
                 autoProcessQueue: false,
-                // maxFiles: 1, 
+                // maxFiles: 1,
                 maxFilesize: 6,
                 acceptedFiles: ".jpeg,.jpg,.png,.gif",
                 addRemoveLinks: true,
@@ -2159,18 +2160,18 @@
             formData.append('folder_path',$("#tipe_gambar").val() );
 
             },
-          removedfile: function(file) 
+          removedfile: function(file)
             {
-                if (this.options.dictRemoveFile && file.previewElement.id != "") 
+                if (this.options.dictRemoveFile && file.previewElement.id != "")
                 {
-                    return Dropzone.confirm("Are You Sure to "+this.options.dictRemoveFile, function() 
+                    return Dropzone.confirm("Are You Sure to "+this.options.dictRemoveFile, function()
                     {
                         // console.log(file);
                         if(file.previewElement.id != ""){
                         var filename = file.previewElement.id;
                         var name = file.previewElement.name;
                         }else{
-                        var filename = file.name; 
+                        var filename = file.name;
                         var name = file.previewElement.name;
                         }
 
@@ -2184,12 +2185,12 @@
                         data: { filename: filename,
                                 name: name},
                         success: function (data){
-                        // alert(data.name +" File has been successfully removed!"); 
+                        // alert(data.name +" File has been successfully removed!");
                             console.log("Foto terhapus");
                             $('#simpan_data_gallery').addClass('hides');
-                            $('input[name="original_filename"]').val(''); 
-                            $('input[name="image_name_add"]').val(''); 
-                            $('#image_caption').val(''); 
+                            $('input[name="original_filename"]').val('');
+                            $('input[name="image_name_add"]').val('');
+                            $('#image_caption').val('');
                             $('.dz-message').removeClass('hides');
                             $('.dz-message').addClass('shows');
                             disabled_form_data_gallery();
@@ -2197,28 +2198,28 @@
                         error: function(e) {
                             console.log(e);
                         }});
-                
+
                         var fileRef;
-                        return (fileRef = file.previewElement) != null ? 
+                        return (fileRef = file.previewElement) != null ?
                         fileRef.parentNode.removeChild(file.previewElement) : void 0;
                     });
                 }else{
                     var fileRef;
-                    return (fileRef = file.previewElement) != null ? 
+                    return (fileRef = file.previewElement) != null ?
                     fileRef.parentNode.removeChild(file.previewElement) : void 0;
-                }		
+                }
             },
-            success: function(file, response) 
+            success: function(file, response)
                 {
                 var url_img = $('#base_url').val();
                 file.previewElement.id = response.image_path;
                 file.previewElement.name = response.image_name;
-            
+
                 // set new images names in dropzone’s preview box.
-                var olddatadzname = file.previewElement.querySelector("[data-dz-name]");   
+                var olddatadzname = file.previewElement.querySelector("[data-dz-name]");
                 file.previewElement.querySelector("img").alt = response.success;
                 olddatadzname.innerHTML = response.image_name;
-              
+
                 file.previewElement.querySelector("img").style.width = "auto";
                 file.previewElement.querySelector("img").style.height = "300px!important";
                 file.previewElement.querySelector("img").src =  response.image_full_path;
@@ -2230,8 +2231,8 @@
                     $('#image_name_add').val(response.image_name);
                     $('#myform').append('<input type="text" class="form-control" name="original_filename" value="'+response.image_name+'" />');
                     $('.dz-message').addClass('hides');
-                  
-                  },  
+
+                  },
             error: function(file, response)
                 {
                     if($.type(response) === "string")
@@ -2273,20 +2274,20 @@
                 var $uploadCrop = $cropperModal.find('.crop-upload');
 
                 var $img = $('<img id="img"/>');
-                
+
                 // initialize FileReader which reads uploaded file
                 var reader = new FileReader();
                 reader.onloadend = function () {
                     // add uploaded and read image to modal
                    $cropperModal.find('.image-container').html($img);
                      $img.attr('src', reader.result);
-               
+
                     // console.log(reader.result);
                 };
                 // read uploaded file (triggers code above)
                 reader.readAsDataURL(file);
 
-                var a = $('#ukuran_gambar').val(); 
+                var a = $('#ukuran_gambar').val();
                     // alert(a);
                     if(a==1){
                         var height_img = 720;
@@ -2298,11 +2299,11 @@
                 // $cropperModal.modal('show');
                 $cropperModal.modal('show').on("shown.bs.modal", function () {
                     $no = ++c;
-                 
+
                     // initialize cropper for uploaded image
                     var $image = $('#img');
                     $image.cropper({
-                      
+
                         // aspectRatio: 16 / 9,
                         // autoCropArea: 1,
                             viewMode: 1,
@@ -2316,8 +2317,8 @@
                             },
                              rotatable: true,
                             minContainerWidth: 250
-                       
-                        
+
+
                     });
                     var cropper = $image.data('cropper');
                     var $this = $(this);
@@ -2341,22 +2342,22 @@
                                 cropper.scaleY($this.data('value'));
                                 $this.data('value', -$this.data('value'));
                             });
-                            
+
                 });
-                
+
                 // listener for 'Crop and Upload' button in modal
                 $uploadCrop.on('click', function() {
-                    
+
                     var hasil = $img.cropper('getCroppedCanvas',{  height: height_img,
                                 width:  width_img,});
-                   
+
                     var blob = hasil.toDataURL("image/jpeg");
 
                     var wtmk = document.getElementById("watermark").src;
                     var wtmk_status = document.getElementById("watermark_gambar").value;
                     // console.log(src, wtmk);
                     if(wtmk_status==1){
-                        watermark_image(blob, wtmk); 
+                        watermark_image(blob, wtmk);
                         setTimeout(() => {
                             var hasildemo = $('#hasildemo').val();
                             $('#imgdemo').attr('src' ,hasildemo);
@@ -2375,7 +2376,7 @@
                             myDropzone.processQueue();
                             $cropperModal.modal('hide');
                             $('.modal').find('.image-container').html('');
-                            
+
                         }, 1000);
                     }else{
                         // transform it to Blob object
@@ -2402,23 +2403,23 @@
             //SAVE GALLERY BARU
             function save_gallery_baru(){
                 var formdata = $('#form_data_gallery').serializeIncludeDisabled();
-            
-                $.ajax({  
+
+                $.ajax({
                 url:`{{ route("media.save") }}`,
-                method:'POST',  
-                data: formdata,  
-                dataType : "JSON",  
-                    success:function(data)  
-                    {  
-                    if (data.status == "success") {  
-                        Swal.fire('Saved!',  data.message + ' !','success');  
+                method:'POST',
+                data: formdata,
+                dataType : "JSON",
+                    success:function(data)
+                    {
+                    if (data.status == "success") {
+                        Swal.fire('Saved!',  data.message + ' !','success');
                         setTimeout(function(){// wait for 5 secs(2)
                             // location.reload(); // then reload the page.(3)
                             clearUpload();
                             $(".media_lib").trigger("click");
-                        }, 1000); 
-                       
-                        } 
+                        }, 1000);
+
+                        }
                             else{
                         Swal.fire('Changes are not saved', '', 'info');
                         }
@@ -2428,28 +2429,28 @@
                         console.log(jsonValue.message);
                         // alert(jsonValue.message);
                 }
-                });  
+                });
             }
 
             function clearUpload(){
-              $('.dropzone')[0].dropzone.files.forEach(function(file) { 
-                file.previewElement.remove(); 
+              $('.dropzone')[0].dropzone.files.forEach(function(file) {
+                file.previewElement.remove();
                 $('.dz-message').removeClass('hides');
                 $('.dz-message').addClass('shows');
               });
 
               $('.dropzone').removeClass('dz-started');
               $('#simpan_data_gallery').addClass('hides');
-              $('input[name="original_filename"]').val(''); 
-              $('input[name="image_name_add"]').val(''); 
-              $('#image_caption').val(''); 
+              $('input[name="original_filename"]').val('');
+              $('input[name="image_name_add"]').val('');
+              $('#image_caption').val('');
               disabled_form_data_gallery();
             }
-            
+
             $(document).on('click', '.media_lib', function () {
                 $("#reload_data_gallery").trigger("click");
             });
 
     </script>
- 
-@endpush 
+
+@endpush

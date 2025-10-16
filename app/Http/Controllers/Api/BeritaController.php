@@ -31,7 +31,7 @@ use Illuminate\Support\Arr;
 
 class BeritaController extends Controller
 {
-  
+
     //
      /**
      * index
@@ -39,55 +39,45 @@ class BeritaController extends Controller
      * @return void
      */
 
-    public function detailBerita($id, News $News){
-        // cache()->flush();
-        $title = Berita::select('judul_berita', 'id_berita')->where('seo_berita', $id)->firstOrFail();
-        
-        $idberita = $title->id_berita; 
+    // app/Http/Controllers/Api/BeritaController.php
 
-         $tagberita = TagResource::collection(TaxonomyTagging::select('tb_tag.nama_tag as namatag', 'tb_tag.seo_tag as seo_tag')
-                                ->where('tagging.id_berita', $idberita)
-                                ->join('tb_berita', 'tb_berita.id_berita', '=', 'tagging.id_berita')
-                                ->join('tb_tag', 'tb_tag.id_tag', '=', 'tagging.id_tag')
-                                ->get());
-        $section =[
+        public function detailBerita($id)
+    {
+        // Gunakan Query Builder yang sudah terbukti berhasil
+        $berita = \Illuminate\Support\Facades\DB::table('v_berita')
+                                    ->where('seo_berita', $id)
+                                    ->first();
+
+        // Jika berita tidak ditemukan (sebagai pengaman)
+        if (!$berita) {
+            return response()->json(['message' => 'Berita tidak ditemukan.'], 404);
+        }
+
+        // Ambil data tags secara terpisah
+        $tags = \Illuminate\Support\Facades\DB::table('tagging')
+                    ->join('tb_tag', 'tb_tag.id_tag', '=', 'tagging.id_tag')
+                    ->where('tagging.id_berita', $berita->id_berita)
+                    ->get(['tb_tag.nama_tag as namatag', 'tb_tag.seo_tag']);
+
+        // Siapkan data tambahan
+        $section = [
             'section' => [
-                'title' =>  ($title) ? $title->judul_berita :'',
-                'link' =>  config('jp.path_url_be')."api/news/detail/".$id,
+                'title' => $berita->judul_berita,
+                'link'  => config('jp.path_url_be') . "api/news/detail/" . $id,
             ],
-            'tags' => $tagberita
-           
-            
+            'tags' => $tags
         ];
 
-        $data_berita = Berita::where('seo_berita', $id)
-                    ->where('status_berita', '!=', 'trash')
-                    ->firstOrFail();  
-
-        $get_biro = Pengguna::where('id_pengguna', $data_berita->id_pengguna)->with('biro')->first();
-        $q_beritadetail = $News->getDetail($id)->setAttribute('seo_biro' , $get_biro->biro->seo);
-        return DetailBeritaResource::make($q_beritadetail)->additional($section);
-    }
-
-    public function beritaHeadline($id, News $News){
-        $limit = request('limit') ?? config('jp.api_paginate');
-        $limit = $limit >  config('jp.maxlimit') ? config('jp.maxlimit') : $limit;
-
-        // return cache('users');
-        $section =[
-            'section' => [
-                'title' => 'Headline '.$id,
-                'link' =>  config('jp.path_url_be')."api/news/headline/".$id,
-            ]];
-
-        $beritaheadline = BeritaResource::collection($News->getHeadline($id, $limit))
-        ->additional($section);
-
-        return $beritaheadline;
+        // Buat resource secara manual jika perlu atau langsung kembalikan sebagai JSON
+        // Di sini kita langsung mengembalikan data agar sederhana
+        return response()->json([
+            'data' => $berita,
+            'additional' => $section
+        ]);
     }
 
     public function BeritaTerbaru($id, News $News){
-       
+
         $limit = request('limit') ?? config('jp.api_paginate');
         $limit = $limit >  config('jp.maxlimit') ? config('jp.maxlimit') : $limit;
 
@@ -100,7 +90,7 @@ class BeritaController extends Controller
     }
 
     public function BeritaTerbaik(News $News){
-       
+
         $limit = request('limit') ?? config('jp.api_paginate');
         $limit = $limit >  config('jp.maxlimit') ? config('jp.maxlimit') : $limit;
 
@@ -127,6 +117,7 @@ class BeritaController extends Controller
     }
 
     public function beritaPopuler($id, News $News){
+
         $limit = request('limit') ?? config('jp.api_paginate');
         $limit = $limit >  config('jp.maxlimit') ? config('jp.maxlimit') : $limit;
 
@@ -157,7 +148,7 @@ class BeritaController extends Controller
         return  $opini;
     }
 
-   
+
     public function kategori($id, News $news)
         {
             // cache()->flush();
@@ -167,7 +158,7 @@ class BeritaController extends Controller
         $title = NewKategori::select('nama_kategori_berita')
         ->where('seo_kategori_berita', $id)
         ->firstOrFail();
-      
+
         // return cache('Kategori');
         $data = BeritaResource::collection($news->getKategori($id, $limit));
 
@@ -177,10 +168,10 @@ class BeritaController extends Controller
                 // 'title' => $judul,
                 'link' =>  config('jp.path_url_be')."api/news/kategori/".$id,
             ]];
-   
+
         $kat=$data
          ->additional($section);
-       
+
         return $kat;
     }
 
@@ -201,10 +192,10 @@ class BeritaController extends Controller
                 'title' => ($title) ? $title->judul :'',
                 'link' =>  config('jp.path_url_be')."api/news/kanal/".$id,
             ]];
-   
+
         $kat=$data
          ->additional($section);
-       
+
         return $kat;
     }
 
@@ -224,7 +215,7 @@ class BeritaController extends Controller
             'link' =>  config('jp.path_url_be')."api/news/tag/".$id,
          ]
         ]);
-       
+
         return $tagjudul;
     }
 
@@ -245,7 +236,7 @@ class BeritaController extends Controller
             'author' => PenggunaResource::make(Pengguna::where('seo', $id)
             ->firstOrFail())
         ]);
-       
+
         return $author_name;
     }
 
@@ -262,7 +253,7 @@ class BeritaController extends Controller
         'title' => 'List Author',
         'link' =>  config('jp.path_url_be')."api/news/author/",
         ]
-     
+
     ]);
 
   /*   $author_news = User::with(['pengguna' => function($query){
@@ -272,11 +263,11 @@ class BeritaController extends Controller
     return $author_name;
 }
 
-    
+
 
     public function search($id, News $news)
     {
- 
+
     $limit = request('limit') ?? config('jp.api_paginate');
     $limit = $limit >  config('jp.maxlimit') ? config('jp.maxlimit') : $limit;
 
@@ -297,7 +288,7 @@ class BeritaController extends Controller
 
     $searchNews=$data
      ->additional($section);
-   
+
     return $searchNews;
     }
 
@@ -313,7 +304,7 @@ class BeritaController extends Controller
             if( $hit_count ){
                 $data['status'] = "success";
                 $data['message'] = 'Submit Successfully!';
-               
+
             }else{
                 $data['status'] = "error";
                 $data['message'] = 'Submit failed!';
@@ -332,7 +323,7 @@ class BeritaController extends Controller
 
         $limit = request('limit') ?? config('jp.api_paginate');
         $limit = $limit >  config('jp.maxlimit') ? config('jp.maxlimit') : $limit;
-    
+
         return  cache()->lock("get_Search$search_item".now(), 10)->get(
             fn () => cache()->remember('Search'.$search_item.now(), now()->addMinutes(5), function () use ($search_item , $limit) {
                    return Berita::latest('date_perubahan_berita')
@@ -343,7 +334,7 @@ class BeritaController extends Controller
                                 ->orWhere('title', 'like','%'.$search_item.'%')
                                 ->orWhere('other_product_numbers','%'.$search_item.'%');
                         })
-                   ->paginate($limit);  
+                   ->paginate($limit);
             })
         );
     }
@@ -355,7 +346,7 @@ class BeritaController extends Controller
         $kategori = $request->input('kategori');
         $mulai = $request->input('mulai');
         $sampai = $request->input('sampai');
-     
+
 
         $limit = request('limit') ?? config('jp.api_paginate');
         $limit = $limit >  config('jp.maxlimit') ? config('jp.maxlimit') : $limit;
@@ -367,14 +358,14 @@ class BeritaController extends Controller
                 'title' => 'Index Berita',
                 'link' =>  config('jp.path_url_be')."api/news/index-berita/",
             ]];
-   
+
         $kat=$data
          ->additional($section);
-       
+
         return $kat;
 
-    
-        
+
+
     }
 
 

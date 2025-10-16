@@ -11,7 +11,7 @@ use Spatie\Permission\Traits\HasRoles;
 class Pengguna extends Model
 {
     use HasFactory, HasRoles;
-
+protected $primaryKey = 'id_pengguna';
     protected $table = 'tb_pengguna';
     protected $guarded = [];
     public $timestamps = false;

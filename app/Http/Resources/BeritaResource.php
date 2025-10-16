@@ -7,7 +7,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class BeritaResource extends JsonResource
 {
-   
+
     /**
      * Transform the resource into an array.
      *
@@ -20,7 +20,7 @@ class BeritaResource extends JsonResource
         return [
             'title' => $this->judul_berita,
             'seo' => $this->seo_berita,
-            'seo_biro' => $this->pengguna->biro->seo,
+            'seo_biro' => $this->pengguna?->biro?->seo,
             'status' => $this->status_berita,
             'photo' =>  $this->imageNews(),
             'summary' => $this->rangkuman_berita,
@@ -38,6 +38,6 @@ class BeritaResource extends JsonResource
         ];
     }
 
-     
+
 
 }

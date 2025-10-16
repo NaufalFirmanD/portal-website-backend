@@ -44,7 +44,7 @@ use Intervention\Image\Facades\Image;
 */
 
 Route::get('/', function () {
-    return view('auth.login');
+    return redirect()->route('login');
 });
 
 /* Route::get('/dashboard', function () {

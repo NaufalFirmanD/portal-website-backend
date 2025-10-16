@@ -9,6 +9,7 @@ use App\Models\Biro;
 use App\Models\Gallery;
 use App\Models\HitCounter;
 use App\Models\NewKategori;
+use App\Models\Penulis;
 use App\Models\Pengguna;
 use App\Models\Tag;
 use App\Models\TaxonomyTagging;
@@ -38,9 +39,9 @@ class AdminBeritaController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-       
+
     }
-    
+
     public function paginate($items, $perPage = 50, $page = null, $options = [])
         {
             $page = $page ?: (Paginator::resolveCurrentPage() ?: 1);
@@ -89,7 +90,7 @@ class AdminBeritaController extends Controller
             ->get();
 
         }
-        
+
 
         $result = [];
         if($berita) {
@@ -97,7 +98,7 @@ class AdminBeritaController extends Controller
             $result['report'] = $berita;
         }else{
             $result['status'] = "error";
-           
+
         }
         return response()->json($result);
 
@@ -105,14 +106,14 @@ class AdminBeritaController extends Controller
 
     public function getBiro(){
         $list_biro  = Biro::orderBy('id', 'asc')->get();
-  
+
         $result = [];
         if($list_biro) {
             $result['status'] = "success";
             $result['list_biro'] = $list_biro;
         }else{
             $result['status'] = "error";
-           
+
         }
         return response()->json($result);
     }
@@ -121,7 +122,7 @@ class AdminBeritaController extends Controller
     {
         $card_class = "crd-img";
         $img_class = "img_gallerys";
-     
+
         $tableImages[] =array();
         $images = Gallery::latest('updated_at')
                         ->latest('created_at')
@@ -129,11 +130,11 @@ class AdminBeritaController extends Controller
         // $exist = '';
         $html = '';
         if ($request->ajax()) {
-          
+
             foreach ($images as $row) {
                 $filename =  $row->original_filename;
                 $url_path =  $row->filename;
-        
+
                 if (Storage::exists("upload-gambar/$filename")) {
                     $path_server = asset("assets/upload-gambar/$filename");
                 }else{
@@ -145,10 +146,10 @@ class AdminBeritaController extends Controller
                 <div class="card '.$card_class.'  gap-2 d-grid border-light" id="lib_img_'.$row->id.'" >
                     <div id="image_'.$row->id.'">
                     <img class="b-lazy '.$img_class.' img rounded-top" id="imageId_'.$row->id.'"
-                    data-id="img_'.$row->id.'" 
+                    data-id="img_'.$row->id.'"
                     data-idgallery="'.$row->id.'"
                     data-title="'.$row->title.'"
-                    data-tipe="'.$row->tipe.'"  
+                    data-tipe="'.$row->tipe.'"
                     data-originalname="'.$row->original_filename.'"
                     data-filename="'.$row->filename.'"
                     data-imagecaption="'.$row->caption.'"
@@ -164,33 +165,33 @@ class AdminBeritaController extends Controller
             </div>
             </div>
             ';
-            } 
+            }
         }
-   
+
         if($images){
-          
+
             $data['status'] = "success";
             $data['message'] = 'Data Images get Successfully!';
             $data['html'] = mb_convert_encoding($html, 'UTF-8', 'UTF-8');
 
-          
+
             $data['data'] = $images;
-       
+
         }else{
             $data['status'] = "error";
             $data['message'] = 'Failed to load images!';
         }
-     
+
         return response()->json($data);
     }
 
     public function url_exists($url){
-        $ch = curl_init($url);    
+        $ch = curl_init($url);
         curl_setopt($ch, CURLOPT_NOBODY, true);
         curl_exec($ch);
         $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
-    
+
        return ($code == 200);
     }
 
@@ -199,7 +200,7 @@ class AdminBeritaController extends Controller
         $search =  $request->keyword;
             $card_class = "crd-img";
             $img_class = "img_gallerys";
-     
+
         $images_gets = '';
 
         if (trim($request->keyword)) {
@@ -208,12 +209,12 @@ class AdminBeritaController extends Controller
                             ->where('original_filename','LIKE',"%{$search}%")
                             ->orWhere('caption','LIKE',"%{$search}%")
                             ->where('tipe','berita')
-                           ->paginate(36);   
+                           ->paginate(36);
         }
 
         $html = '';
         if ($request->ajax()) {
-          
+
             foreach ($images_gets as $row) {
                 $filename =  $row->original_filename;
                 $filepath_img = config('jp.path_url_be').config('jp.path_img').$filename;
@@ -235,10 +236,10 @@ class AdminBeritaController extends Controller
                 <div class="card '.$card_class.' gap-2 d-grid border-light" id="lib_img_'.$row->id.'" >
                     <div id="image_'.$row->id.'">
                     <img class="b-lazy '.$img_class.' img rounded-top"  id="imageId_'.$row->id.'"
-                    data-id="img_'.$row->id.'" 
-                    data-idgallery="'.$row->id.'" 
+                    data-id="img_'.$row->id.'"
+                    data-idgallery="'.$row->id.'"
                     data-title="'.$row->title.'"
-                    data-tipe="'.$row->tipe.'" 
+                    data-tipe="'.$row->tipe.'"
                     data-originalname="'.$row->original_filename.'"
                     data-filename="'.$row->filename.'"
                     data-imagecaption="'.$row->caption.'"
@@ -260,66 +261,69 @@ class AdminBeritaController extends Controller
             'list_getimages' => $images_gets,
             'html'           => $html,
             'filepath'           => $filepath
-         ]);    
+         ]);
     }
 
-    public function create()
+     public function create()
     {
-        $pengguna_list = Pengguna::where('level', '=', '3')
-        ->oldest('id_pengguna')->get();
+        // Ambil data penulis dari model Penulis (tabel tb_penulis)
+        $list_pengguna = Penulis::all(); // Atau tambahkan where clause jika perlu filter
+        // Contoh: $list_pengguna = Penulis::where('status', 'aktif')->get();
 
-      
-        // return   $dataPengguna;
         $kategori_list = NewKategori::where('main_kategori_berita', null)
-        ->where('status_kategori_berita', 1)->get();
+                                ->where('status_kategori_berita', 1)->get();
 
         $id_pengguna = auth()->user();
         $pengguna_data = Pengguna::where('id_user', auth()->user()->id)->firstOrFail();
-        
+
         if($pengguna_data->level == 4){
+            // Untuk level 4, tetap ambil editor dari user sendiri jika perlu
             $dataEditor = User::with(['pengguna' => function($query){
                 $query->orderBy('id_pengguna', 'asc');
                 }])->where('id', $id_pengguna->id)
                 ->get();
 
-            $dataPengguna =  User::with(['pengguna' => function($query){
-                $query->orderBy('id_pengguna', 'asc');
-                }])->where('id', $id_pengguna->id)
-                ->get();
+            // Jika level 4 juga harus bisa memilih dari semua penulis, ganti ini:
+            $dataPengguna = $list_pengguna; // Gunakan data dari Penulis
+            // Atau jika tetap dari user sendiri: $dataPengguna = User::with(...)->where(...)->get();
         }else{
+            // Ambil data editor dari model User dengan role 'editor'
             $dataEditor = User::with(['pengguna' => function($query){
                 $query->orderBy('id_pengguna', 'asc');
                 }])->whereHas("roles", function($q){ $q->where("name", "editor"); })->get();
-    
-            $dataPengguna = User::with(['pengguna' => function($query){
-                $query->orderBy('id_pengguna', 'asc');
-                }])->whereHas("roles", function($q){ $q->where("name", "author"); })->get();
+
+            // GANTI INI: Ambil data pengguna (author) dari model Penulis
+            $dataPengguna = $list_pengguna; // Gunakan data dari Penulis
+            // Jangan gunakan: User::whereHas("roles", ...)->get();
         }
 
         $data = array();
-        $data = [   
+        $data = [
                 'pengguna_data' => $pengguna_data,
                 'kategori_list' => $kategori_list,
                 'status_form'   => 'create_form',
                 'id_pengguna'   => $id_pengguna,
-                'list_editor'   => $dataEditor, 
-                'list_pengguna' => $dataPengguna,
+                'list_editor'   => $dataEditor,
+                'list_pengguna' => $dataPengguna, // Ini sekarang berisi data dari model Penulis
         ];
       return view('konten.berita.create', $data);
     }
 
     //get edit page
     // public function getEdit($id)
-    public function getEdit(Request $request)
+     public function getEdit(Request $request)
     {
         $id_pengguna = auth()->user();
-        $get_biro = auth()->user()->pengguna->biro;
-        $id_biro =  $get_biro->seo;
-        $id = $request->id;
-        $pengguna_list = Pengguna::where('level', '=', '3')
-        ->oldest('id_pengguna')->get();
 
-        $pengguna_data = Pengguna::where('id_user', auth()->user()->id)->firstOrFail();
+        // Pastikan $get_biro tidak menyebabkan error seperti sebelumnya
+        $get_biro = $id_pengguna->pengguna->biro;
+        $id_biro = $get_biro ? $get_biro->seo : null;
+
+        $id = $request->id;
+        // $pengguna_list = Pengguna::where('level', '=', '3') // Tidak digunakan untuk author dropdown
+        // ->oldest('id_pengguna')->get();
+
+        $pengguna_data = Pengguna::where('id_user', $id_pengguna->id)->firstOrFail();
 
         $kategori_list = NewKategori::where('main_kategori_berita', null)
                             ->where('status_kategori_berita', 1)->get();
@@ -330,67 +334,75 @@ class AdminBeritaController extends Controller
                 }])->where('id', $id_pengguna->id)
                 ->get();
 
-            $dataPengguna =  User::with(['pengguna' => function($query){
-                $query->orderBy('id_pengguna', 'asc');
-                }])->where('id', $id_pengguna->id)
-                ->get();
+            // Jika level 4 juga harus bisa memilih dari semua penulis, ganti ini:
+            // $dataPengguna = $list_pengguna; // Gunakan data dari Penulis
+            // Atau jika tetap dari user sendiri: $dataPengguna = User::with(...)->where(...)->get();
+            // Untuk konsistensi, gunakan Penulis di sini juga jika memungkinkan
+            // Misalnya, jika level 4 bisa jadi author, tambahkan ke tb_penulis
+            $dataPengguna = Penulis::all(); // Ambil semua penulis untuk level 4
+            // Atau filter jika perlu: $dataPengguna = Penulis::where(...)->get();
+
         }else{
-
-            $dataPengguna = User::with(['pengguna' => function($query){
-                                    $query->orderBy('id_pengguna', 'asc');
-                                    }])->whereHas("roles", function($q){ $q->where("name", "author"); })->get();
-
             $dataEditor = User::with(['pengguna' => function($query){
                 $query->orderBy('id_pengguna', 'asc');
                 }])->whereHas("roles", function($q){ $q->where("name", "editor"); })->get();
+
+            // GANTI INI: Ambil data pengguna (author) dari model Penulis
+            $dataPengguna = Penulis::all(); // Ambil semua penulis
+            // Atau filter jika perlu: $dataPengguna = Penulis::where('status', 'aktif')->get();
+            // JANGAN gunakan: User::whereHas("roles", ...)->get();
         }
 
+        // ... kode lain untuk tags, gambar, dll ...
         $tags_berita = TaxonomyTagging::select('tb_tag.nama_tag as namatag', 'tb_tag.seo_tag as seo_tag')
         ->where('tagging.id_berita', $id)
         ->join('tb_berita', 'tb_berita.id_berita', '=', 'tagging.id_berita')
         ->join('tb_tag', 'tb_tag.id_tag', '=', 'tagging.id_tag')
         ->get();
-        
+
         $tag_value = [];
         foreach ($tags_berita as $data)
         {
             $tag_value[] = $data->namatag;
         }
-        
+
         $tags_berita = implode(", ", $tag_value);
 
         $item = TbBerita::where('id_berita',$id)->firstOrFail();
         $filename =  $item->gambar_depan_berita;
         if($item->tipe_gambar_utama=='image'){
+            // ... kode untuk gambar ...
             $filepath_img = config('jp.path_url_be').config('jp.path_img').$filename;
 
             $img_gallery = Gallery::where('original_filename',$filename)->firstOrFail();
-    
-                $original_filename =  $img_gallery->original_filename;    //path original
-                $url_path =  $img_gallery->filename;    //path original
-                $filepath = public_path($url_path);     //local path
-                $filepath_img = config('jp.path_url_be').config('jp.path_img').$filename; //path server
-                    $filelocal = url($url_path); // url local 
+
+                $original_filename =  $img_gallery->original_filename;
+                $url_path =  $img_gallery->filename;
+                $filepath = public_path($url_path);
+                $filepath_img = config('jp.path_url_be').config('jp.path_img').$filename;
+                    $filelocal = url($url_path);
 
                     if (Storage::exists("upload-gambar/$original_filename")) {
                         $path_server = asset("assets/upload-gambar/$original_filename");
                     }else{
                         $path_server =  asset(config('jp.path_url_no_img'));
                     }
-        
+
         }else if($item->tipe_gambar_utama=='video'){
             $path_server = 'https://img.youtube.com/vi/'. $item->gambar_depan_berita .'/sddefault.jpg';
         }else{
-            $path_server = 'https://www.portaljtv.com/images/broken.webp';    
+            // Hati-hati dengan spasi di akhir string berikut ini, mungkin menyebabkan masalah
+            // $path_server = 'https://www.portaljtv.com/images/broken.webp  '; // <-- Spasi di akhir
+            $path_server = 'https://www.portaljtv.com/images/broken.webp'; // <-- Tanpa spasi
         }
-    
-        // $link_news = config('jp.path_url_fe').'news/'.$id_biro.'/'.$item->seo_berita;
+
         $link_news = config('jp.path_url_fe').'news/'.$item->seo_berita.'?biro='.$id_biro;
+
      $data = array();
-     $data = [   
+     $data = [
             'pengguna_data' => $pengguna_data,
              'img_utama'     => $path_server,
-             'list_pengguna' => $dataPengguna,
+             'list_pengguna' => $dataPengguna, // <-- Sekarang berisi data dari model Penulis
              'kategori_list' => $kategori_list,
              'tags_berita'      => $tags_berita,
              'item'          => $item,
@@ -398,8 +410,8 @@ class AdminBeritaController extends Controller
              'link_news'    => $link_news,
              'status_form'   => 'edit_form',
      ];
-     
-      return view('konten.berita.create', $data);
+
+      return view('konten.berita.create', $data); // Pastikan view ini benar untuk edit
     }
 
     public function store(Request $request)
@@ -417,7 +429,7 @@ class AdminBeritaController extends Controller
 
         // Retrieve the validated input...
         $validator->validated();
-      
+
         $ada = [];
 
         $param_insert = [
@@ -445,13 +457,13 @@ class AdminBeritaController extends Controller
             'tipe_gambar_utama'         => $request->tipe_gambar_utama,
         ];
 
-     
+
         $param_hit_counter = [
             'seo_berita' => $request->seo_berita,
             'hit' => 0,
             'tipe' => 'berita',
         ];
-        
+
         $hitcounter_cek = HitCounter::where('seo_berita', $request->seo_berita)->first();
         if($hitcounter_cek){
            $result['status'] = "error";
@@ -467,7 +479,7 @@ class AdminBeritaController extends Controller
             }else{
                 $result['status'] = "error";
                 $result['message'] = "Gagal Input Berita Baru!";
-                return response()->json($result); 
+                return response()->json($result);
             }
         }
 
@@ -486,7 +498,7 @@ class AdminBeritaController extends Controller
                    //Create New Tagging
                    $create_tb_tag = Tag::create($param_insert_tb_tag);
                    $lastIdTag = $create_tb_tag->id;
-    
+
                    if($create_tb_tag){
                        $param_insert_tagging= [
                            'id_tag' => $lastIdTag,
@@ -508,7 +520,7 @@ class AdminBeritaController extends Controller
                }
            }
         }
-       
+
         if($createBerita) {
             $result['lastId'] = $lastId;
             $result['status'] = "success";
@@ -526,7 +538,7 @@ class AdminBeritaController extends Controller
     public function TrashBerita(Request $request)
     {
         $Now = new DateTime('now', new DateTimeZone('Asia/Jakarta'));
-        $data = $request->all(); 
+        $data = $request->all();
         $validated = $request->validate([
             'id_berita' => 'id',
         ]);
@@ -549,7 +561,7 @@ class AdminBeritaController extends Controller
             $result['message'] = "Berita gagal di hapus!";
         }
         return response()->json($result);
-    }  
+    }
 
     public function destroyBerita(Request $request)
     {
@@ -562,18 +574,18 @@ class AdminBeritaController extends Controller
         $path = app_path($filename);
 
         $deleted_image = Gallery::where('filename', $filename)->delete();
-       
+
         if (file_exists($path)) {
             unlink($path);
         }
         $deleted = TbBerita::where('id_berita', $id)->delete();
-        
-        
+
+
         if( $deleted){
             return redirect()->route('konten.berita');
         }
         return response()->json([ 'status'=>'success', 'src'=>$filename, 'path'=>$path]);
-    }  
+    }
 
     private function slugify($string){
        return $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $string)));
@@ -581,7 +593,7 @@ class AdminBeritaController extends Controller
 
     public function updateStore(Request $request)
     {
-    
+
         $date = Carbon::createFromFormat('Y-m-d H:i', $request->date_publish_berita);
         $daysToAdd = 7;
         $date_exprd = $date->addDays($daysToAdd);
@@ -624,10 +636,10 @@ class AdminBeritaController extends Controller
 //       }
         if(isset($request->tags_berita)){
         $data_tags = array_column(json_decode($request->tags_berita), 'value'); // item
-       
-        $old_tagging = TaxonomyTagging::where('id_berita', $request->id_berita) 
+
+        $old_tagging = TaxonomyTagging::where('id_berita', $request->id_berita)
                             ->join('tb_tag', 'tagging.id_tag', '=', 'tb_tag.id_tag')->get(); //old item
-         
+
         $ada = [];
         $hapustag = [];
 
@@ -678,13 +690,13 @@ class AdminBeritaController extends Controller
                 if($cek_tags_hapus){
                     $id_tag = $cek_tags_hapus->id_tag;
                     $id_berita = $request->id_berita;
-                   
+
                     TaxonomyTagging::where('id_tag', $id_tag)
                             ->where('id_berita',  $id_berita)
                             ->delete();
                 }
             }
-        } 
+        }
 	}
         //Param Update Tb Berita
         $param_update = [
@@ -714,15 +726,15 @@ class AdminBeritaController extends Controller
 
             'tipe_berita_utama'         => $request->tipe_berita_utama,
             'tipe_berita_pilihan'       => $request->tipe_berita_pilihan,
-            
+
         ];
-    
-       
+
+
 
         $updated =  TbBerita::where('id_berita',  $request->id_berita)
             ->update($param_update);
 
-           
+
         if($updated) {
             $result['status'] = "success";
             $result['message'] = "Post Updated successfully!";
@@ -770,7 +782,7 @@ class AdminBeritaController extends Controller
         return response()->json($data);
     }
 
-       // same as update function when you make resource controller 
+       // same as update function when you make resource controller
        public function postEdit(Request $request, $id) //done
        {
          $item = TbBerita::where('id_berita',$id)->firstOrFail();
@@ -779,18 +791,18 @@ class AdminBeritaController extends Controller
          $item->save();
          return redirect()->route('menus', $item->id)->with('success', 'Item, '. $item->title.' updated');
        }
-    
+
         public function storeDzuploads(Request $request)
         {
             $path = ('assets/upload-gambar/');
 
             (!file_exists($path)) && mkdir($path, 0755, true);
-    
+
             $file = $request->file('file');
             $fileInfo = $file->getClientOriginalName();
             $filename = pathinfo($fileInfo, PATHINFO_FILENAME);
             $extension = pathinfo($fileInfo, PATHINFO_EXTENSION);
-       
+
             $name = 'jtv' .uniqid() . '.' .$file->extension();
             $image_full_path  = $path. $name;
             $file->move(public_path('assets/upload-gambar/'),$name);
@@ -812,7 +824,7 @@ class AdminBeritaController extends Controller
             }
             else{
                 $data['success'] = 0;
-                $data['message'] = 'File not uploaded.'; 
+                $data['message'] = 'File not uploaded.';
             }
             return response()->json($data);
         }
@@ -825,12 +837,12 @@ class AdminBeritaController extends Controller
             mkdir($path, 0755, true);
 
         $image = $request->file('file');
-      
+
         $fileInfo = $image->getClientOriginalName();
         $filename = pathinfo($fileInfo, PATHINFO_FILENAME);
         $extension = pathinfo($fileInfo, PATHINFO_EXTENSION);
         $file_name= $filename.'-'.time().'.'.$extension;
-    
+
         $imageName = time().'.'.$image->extension();
         $image->move(public_path('uploads/gallery'),$imageName);
 
@@ -840,7 +852,7 @@ class AdminBeritaController extends Controller
         $saveFile->original_filename = $imageName;
         $saveFile->filename = $image_full_path;
         $saveFile->save();
-    
+
             if($saveFile->save())
             {
                 $data['image_full_path'] = asset('').$image_full_path;
@@ -851,7 +863,7 @@ class AdminBeritaController extends Controller
             }
             else{
                 $data['success'] = 0;
-                $data['message'] = 'File not uploaded.'; 
+                $data['message'] = 'File not uploaded.';
             }
         }
 
@@ -861,7 +873,7 @@ class AdminBeritaController extends Controller
             $Now = new DateTime('now', new DateTimeZone('Asia/Jakarta'));
             $image = $request->file('file');
             return $folder_path = $request->folder_path;
-            
+
             if($folder_path=='berita' || $folder_path=='opini'){
                 $path = ('assets/upload-gambar/');
             }else if($folder_path=='iklan'){
@@ -869,16 +881,16 @@ class AdminBeritaController extends Controller
             }else if($folder_path=='sorot'){
                 $path = ('assets/sorot/');
             }
-          
+
             !is_dir($path) &&
                 mkdir($path, 0755, true);
             $fileInfo = $image->getClientOriginalName();
             $filename = pathinfo($fileInfo, PATHINFO_FILENAME);
             $extension = pathinfo($fileInfo, PATHINFO_EXTENSION);
             $file_name= $filename.'-'.time().'.'.$extension;
-        
+
             $imageName = 'jtv_'.time().'.'.$image->extension();
-            $new_folder = public_path($path); 
+            $new_folder = public_path($path);
             $image->move($new_folder,$imageName);
 
             $image_full_path  = $path. $imageName;
@@ -888,7 +900,7 @@ class AdminBeritaController extends Controller
             $saveFile->filename = $image_full_path;
             $saveFile->tipe = 'berita';
             $saveFile->save();
-        
+
             if($saveFile->save())
             {
                 $data['image_full_path'] = asset('').$image_full_path;
@@ -899,7 +911,7 @@ class AdminBeritaController extends Controller
             }
             else{
                 $data['success'] = 0;
-                $data['message'] = 'File not uploaded.'; 
+                $data['message'] = 'File not uploaded.';
             }
             return response()->json($data);
         }
@@ -914,10 +926,10 @@ class AdminBeritaController extends Controller
             $file_path = public_path('assets/upload-gambar/');
             $files = scandir($storeFolder);
             foreach ( $files as $file ) {
-                if ($file !='.' && $file !='..' && in_array($file,$tableImages)) {       
+                if ($file !='.' && $file !='..' && in_array($file,$tableImages)) {
                     $obj['name'] = $file;
                     $file_path = public_path('assets/upload-gambar/').$file;
-                    $obj['size'] = filesize($file_path);          
+                    $obj['size'] = filesize($file_path);
                     $obj['path'] = url('public/assets/upload-gambar/'.$file);
                     $data[] = $obj;
                 }
@@ -931,18 +943,18 @@ class AdminBeritaController extends Controller
             $name =  $request->get('name');
             Gallery::where('filename',$filename)->delete();
             $path = public_path('assets/upload-gambar/').$name;
-           
+
             if (file_exists($path)) {
                 unlink($path);
             }
             return response()->json([ 'name'=>$name, 'src'=>$filename]);
-        }  
+        }
 
 
         public function list_terbaru(Request $request)
         {
             $Now = new DateTime('now', new DateTimeZone('Asia/Jakarta'));
-            $data = $request->all(); 
+            $data = $request->all();
             $validated = $request->validate([
                 'id_berita' => 'id',
             ]);
@@ -960,17 +972,17 @@ class AdminBeritaController extends Controller
             if($updated &&  $value==1) {
                 $result['status'] = "success";
                 $result['message'] = "Berhasil Aktifkan berita terbaru!";
-    
+
             }else if($updated &&  $value==0) {
                 $result['status'] = "success";
                 $result['message'] = "Berhasil Non Aktif berita terbaru!";
-    
+
             }else{
                 $result['status'] = "failed";
                 $result['message'] = "data gagal!";
             }
             return response()->json($result);
-      }  
+      }
 
 
       public function list_terbaik(Request $request)
@@ -991,16 +1003,16 @@ class AdminBeritaController extends Controller
             if($updated &&  $value==1) {
                 $result['status'] = "success";
                 $result['message'] = "Berita Terbaik Berhasil di pilih!";
-    
+
             }else if($updated &&  $value==0) {
                 $result['status'] = "success";
                 $result['message'] = "Berhasil Non Aktif Berita Terbaik!";
-    
+
             }else{
                 $result['status'] = "failed";
                 $result['message'] = "data gagal!";
             }
             return response()->json($result);
-      }  
+      }
 
 }
